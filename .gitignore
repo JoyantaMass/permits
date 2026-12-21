@@ -11,7 +11,7 @@ public/uploads/temp/*
 
 # confidential files #
 .env
-# service-account.json
+service-account.json
 #package-lock.json
 # Compiled Java class files
 *.class
