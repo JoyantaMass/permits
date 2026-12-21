@@ -1,0 +1,41 @@
+import express from 'express';
+import { Request, Response, NextFunction } from "express";
+const router = express.Router();
+
+const methodNotAllowed = (req: Request, res: Response, next: NextFunction) => global.Helpers.methodNotAllowedStatusBuild(res, 'Method not allowed');
+
+import { common_middleware } from '../../../helper/common_middleware';
+import { MasterMiddleware } from '../middleware/master_middleware';
+
+const masterMiddleware = new MasterMiddleware();
+const commonmiddleware = new common_middleware();
+
+import { MasterControllerAdmin } from '../controller/master_controller_admin';
+const masterController = new MasterControllerAdmin();
+
+
+let addEditColorMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  commonmiddleware.checkAllPermission,
+  masterMiddleware.addEditColorValidationRule(),
+  commonmiddleware.checkforerrors
+];
+
+router.route('/addEditColour')
+  .post(addEditColorMiddleware, masterController.addEditColorController)
+  .all(methodNotAllowed);
+
+let colorListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  commonmiddleware.checkAllPermission,
+  masterMiddleware.colorListValidator(),
+  commonmiddleware.checkforerrors
+];
+
+router.route('/colourList')
+  .post(colorListMiddleware, masterController.colorListController)
+  .all(methodNotAllowed);
+
+export const master_routing_admin = router; 

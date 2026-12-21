@@ -1,0 +1,60 @@
+---
+description: Lollyz backend domain architecture — layers, routing, references
+alwaysApply: true
+---
+
+# Architecture
+
+You work in an **existing Express + Sequelize** monolith. Extend it; do not redesign it.
+
+## Layer stack (actual)
+
+```
+HTTP POST → route → middleware chain → controller → service → model (Sequelize) → PostgreSQL
+```
+
+| Layer | Responsibility |
+|-------|----------------|
+| **Route** | `express.Router`, middleware array, `.post(...)`, `.all(methodNotAllowed)` |
+| **Middleware** | `express-validator` rules; auth via `common_middleware` |
+| **Controller** | Logging, call service, map `response_data.status` to `global.Helpers.*StatusBuild` |
+| **Service** | Business rules, orchestration, return service status object |
+| **Model** | `extends Model` from `src/model.ts`, `global.connectionObj.define`, query helpers |
+
+There is **no** separate repository or DTO package. Interfaces under `interface/` are optional TypeScript contracts.
+
+## URL layout
+
+- App prefix: `/v1` (`src/app.ts`)
+- Domain mounts: `src/app_routing.ts` (e.g. `/v1/admin/product`, `/v1/admin/category`)
+
+New routers must be imported and `app.use(...)` in `app_routing.ts`.
+
+## Globals (do not replace)
+
+- `global.Helpers` — responses, IDs, filters, service status helpers
+- `global.logs` — Winston logging
+- `global.connectionObj` — Sequelize instance
+- `global.encrypt_decrypt_helper` — request/response encryption when enabled
+- `global.languageObj` — messages from `src/language/en.json`
+
+## Reference modules
+
+| Pattern | Copy from |
+|---------|-----------|
+| Supplier-style master in product domain | `src/domain/product` (suppliers routes, model, service, tests) |
+| Category list + global filter | `src/domain/category` |
+| School admin CRUD | `src/domain/school` |
+
+## Before coding
+
+1. Identify closest reference module.
+2. List files to add/change.
+3. Confirm route path and mount prefix.
+4. Confirm DB table/schema (`schema: 'main'` on models when used elsewhere).
+
+If spec conflicts with an existing module, **ask** — do not guess.
+
+## Full conventions
+
+See [docs/backend-conventions.md](../../docs/backend-conventions.md).

@@ -1,0 +1,48 @@
+---
+description: Final PR summary format after API implementation
+alwaysApply: false
+---
+
+# PR validation and final output
+
+Before marking work complete, verify:
+
+## Architecture
+- [ ] Existing layers only (route → middleware → controller → service → model)
+- [ ] No unrelated refactors
+- [ ] Reference module pattern followed
+
+## API
+- [ ] POST paths and mount match spec and `app_routing.ts`
+- [ ] Response wrapper `{ response: { data, status, publish } }` via Helpers
+- [ ] Validation + auth middleware applied like siblings
+
+## Database
+- [ ] Model matches schema; indexes/uniques per spec
+- [ ] SQL file in `database/` if DDL provided
+
+## Security
+- [ ] Auth on protected routes
+- [ ] No internal errors/stack in responses
+
+## Quality
+- [ ] `npm run build` passed
+- [ ] `npm test` passed
+
+---
+
+## Final message to user (required format)
+
+1. **Summary** — what was built
+2. **Changed files** — list paths
+3. **Endpoints** — method, full path under `/v1`, body fields
+4. **DB** — table/columns/constraints/SQL file
+5. **Validation rules** — brief list
+6. **Business rules** — implemented behavior
+7. **Auth** — middleware used
+8. **Tests** — what was added + result of `npm test` / `npm run build`
+9. **Risks / follow-ups**
+10. **Suggested PR title**
+11. **Suggested PR description** (2–4 sentences)
+
+If anything in the spec was assumed, list assumptions explicitly.

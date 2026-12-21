@@ -1,0 +1,59 @@
+---
+description: File-level patterns for src/domain API code
+globs: src/domain/**/*
+alwaysApply: false
+---
+
+# Domain module file patterns
+
+## Route file (`routes/*_route.ts`)
+
+```typescript
+const methodNotAllowed = (req, res, next) =>
+  global.Helpers.methodNotAllowedStatusBuild(res, "Method not allowed");
+
+middleware = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  domainMiddleware.someValidationRule(),
+  commonmiddleware.checkforerrors,
+  commonmiddleware.checkAccessPermission,
+];
+router.route("/pathName").post(middleware, controller.handler).all(methodNotAllowed);
+```
+
+Export `export const <name>_routing = router;`
+
+## Controller method
+
+```typescript
+handler = async (req: Request, res: Response) => {
+  this.initLog();
+  const apiname_with_trace_id = "handlerName" + global.Helpers.getTraceID(req.body);
+  global.logs.writelog(apiname_with_trace_id, ["REQUEST : ", req.body]);
+  try {
+    const response_data = await this._service.method(req.body);
+    global.logs.writelog(apiname_with_trace_id, ["response_data : ", response_data]);
+    if (response_data.status) {
+      return global.Helpers.successStatusBuild(res, response_data.data_sets, response_data.status_message);
+    }
+    return global.Helpers.badRequestStatusBuild(res, response_data.status_message);
+  } catch (err: any) {
+    global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.stack]);
+    return global.Helpers.badRequestStatusBuild(res, "Something went wrong. Please try again.");
+  }
+};
+```
+
+## Model class
+
+- `import { Model } from "../../../model";` (adjust depth)
+- Constructor calls `super(tableName, attributes, { timestamps: false, freezeTableName: true, tableName, schema: 'main' })`
+- Domain-specific query methods on the class (e.g. `fetchSuppliersList`)
+
+## Naming
+
+- Class names: `ProductController`, `ProductService`, `ProductMiddleware`, `SuppliersMasterModel`
+- Private service models: `this._suppliersMasterModel = new SuppliersMasterModel()` pattern in service constructor
+
+See [docs/backend-conventions.md](../../docs/backend-conventions.md).

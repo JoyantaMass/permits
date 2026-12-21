@@ -1,0 +1,53 @@
+---
+description: TypeScript/Express coding standards for backend_api
+alwaysApply: true
+---
+
+# Coding standards
+
+## Style
+
+- Match surrounding file: imports, class exports, naming (`*_controller.ts`, `*_service.ts`, `*_middleware.ts`, `*_model.ts`, `*_route.ts`).
+- Use existing helpers on `global.Helpers`; do not duplicate pagination or ID generation logic.
+- Avoid new npm packages unless explicitly approved.
+
+## API conventions (this codebase)
+
+- **Method**: Almost all admin APIs use **POST** on named paths (`/add`, `/edit`, `/list`, `/details`, `/addUpdateX`).
+- **Body**: JSON in `req.body` (may be decrypted by `decryptFromdata` middleware).
+- **List pagination**: `first` (offset), `rows` (page size), often `globalFilter` / `globalfilter`.
+- **Upsert pattern**: `*_unique_id` of `"0"` or new ID generation via `generateUniqueId` for create; non-zero for update (see reference module).
+
+## Service return shape
+
+```typescript
+// success
+global.Helpers.makeSuccessServiceStatus("Message.", { /* data_sets */ });
+
+// failure
+global.Helpers.makeBadServiceStatus("Message.");
+```
+
+Controller checks `response_data.status` (boolean).
+
+## Database
+
+- Sequelize models: `timestamps: false`, `freezeTableName: true`, explicit `tableName`, `schema: 'main'` when sibling models use it.
+- SQL scripts: `database/*.sql` when team adds DDL outside Sequelize sync.
+- Use model methods from `src/model.ts` (`addNewRecord`, `updateAnyRecord`, `findByAnyOne`, etc.) unless raw query exists in reference module.
+- Multi-step writes: use existing transaction pattern on `Model` if reference does.
+
+## Files to touch for a new endpoint in existing domain
+
+1. `middleware` — validation rules
+2. `service` — logic
+3. `controller` — handler
+4. `routes` — middleware chain + route
+5. `model` — schema/queries if needed
+6. `*.test.ts` — service and/or validation tests
+7. `app_routing.ts` — only for **new** router prefix
+
+## PR scope
+
+- One feature per change set.
+- No drive-by refactors or unrelated formatting.

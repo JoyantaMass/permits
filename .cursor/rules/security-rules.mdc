@@ -1,0 +1,43 @@
+---
+description: Security requirements for API implementation
+alwaysApply: true
+---
+
+# Security rules
+
+## Authorization
+
+Protected admin routes must use this middleware order unless the reference route differs (e.g. login):
+
+```
+validateFormData → validateToken → <domain validation> → checkforerrors → checkAccessPermission
+```
+
+Public routes (login, token generation): copy `src/domain/admin/routes/admin_route.ts` — no `validateToken` where existing code omits it.
+
+Never ship new protected endpoints without `validateToken` and `checkAccessPermission` when sibling endpoints use them.
+
+## Input validation
+
+- All request fields validated in domain `*Middleware` with `express-validator`.
+- Reuse patterns: `.notEmpty()`, `.optional()`, `.isInt()`, `.isLength()`, custom `.custom()` for IDs (no negative integer strings).
+- Errors flow through `checkforerrors` — do not skip.
+
+## Errors exposed to client
+
+- Use `badRequestStatusBuild`, `unauthorizedStatusBuild`, `forbiddenRequestStatusBuild` — never `res.send(err.stack)`.
+- Controller catch blocks: generic message `"Something went wrong. Please try again."` (match existing controllers).
+
+## Data
+
+- Use Sequelize/ORM queries; avoid string-concatenated SQL.
+- Do not log passwords, tokens, or secrets in `writelog`.
+
+## Configuration
+
+- Read from `process.env` / `dotenv` — never commit secrets.
+- Respect `ENCRYPTED_DATA` for response encryption behavior.
+
+## Audit
+
+- Use `global.logs.writelog` with `apiname_with_trace_id` on request/response/error — same as existing controllers.

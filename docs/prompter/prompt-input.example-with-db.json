@@ -1,0 +1,81 @@
+{
+  "api_name": "Attach supplier to product",
+  "url": "/v1/admin/product/attachSupplierToProduct",
+  "auth": "Yes",
+  "domain": "product",
+  "reference_module": "product",
+  "route_mount": "/admin/product",
+  "request": {
+    "product_unique_id": "PRD0001",
+    "supplier_unique_id": "SU0001"
+  },
+  "response": {
+    "response": {
+      "data": {
+        "products_supplier_map_id": 1
+      },
+      "status": {
+        "msg": "Supplier attached to product successfully.",
+        "action_status": true
+      },
+      "publish": {
+        "version": "1.0.0",
+        "developer": "www.massoftind.com"
+      }
+    }
+  },
+  "business_rules": [
+    "Reject duplicate product–supplier pair",
+    "Reject if product or supplier not found"
+  ],
+  "database": {
+    "tables": [
+      {
+        "table": "products_supplier_mapping",
+        "sql_file": "database/products_supplier_mapping.sql",
+        "columns": [
+          {
+            "column": "products_supplier_map_id",
+            "type": "BIGSERIAL",
+            "nullable": "NO",
+            "fk": "",
+            "required": "YES",
+            "description": "Primary key"
+          },
+          {
+            "column": "fk_supplier_id",
+            "type": "BIGINT",
+            "nullable": "NO",
+            "fk": "suppliers_master(supplier_id)",
+            "required": "NO",
+            "description": "Supplier id"
+          },
+          {
+            "column": "fk_product_id",
+            "type": "BIGINT",
+            "nullable": "NO",
+            "fk": "products(product_id)",
+            "required": "NO",
+            "description": "Product id"
+          },
+          {
+            "column": "created_at",
+            "type": "TIMESTAMP",
+            "nullable": "NO",
+            "fk": "",
+            "required": "NO",
+            "description": "Created timestamp"
+          },
+          {
+            "column": "updated_at",
+            "type": "TIMESTAMP",
+            "nullable": "YES",
+            "fk": "",
+            "required": "YES",
+            "description": "Updated timestamp"
+          }
+        ]
+      }
+    ]
+  }
+}

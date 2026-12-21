@@ -1,0 +1,41 @@
+---
+description: Test requirements and commands for backend_api
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Testing rules
+
+## Commands
+
+```bash
+npm test         # node:test — src/**/*.test.ts
+npm run build    # tsc + copy views
+```
+
+Fix any failure introduced by your changes.
+
+## Test style (this repo)
+
+- Runner: Node built-in `node:test` + `node:assert/strict`
+- Location: colocated e.g. `product_service.supplier.test.ts`
+- Mock globals: `global.connectionObj`, `global.logs`, `global.Helpers`, `global.path` (see existing supplier tests)
+- Mock model instances on service private fields (e.g. `service._suppliersMasterModel = { ... }`)
+- Validation tests: run `express-validator` rules with `validationResult`
+
+## Required coverage for new APIs
+
+| Area | Cases |
+|------|--------|
+| Create | success, validation failure, duplicate/unique conflict |
+| Update | success, not found / invalid id |
+| List | pagination params, filter/search if applicable |
+| Delete / deactivate | success, blocked by relations if spec says so |
+
+Add tests for **service logic** at minimum; add middleware validation tests when rules are non-trivial.
+
+## Rules
+
+- Follow structure of `src/domain/product/service/product_service.supplier.test.ts`
+- Do not skip or disable tests
+- Do not assert on implementation details unrelated to spec

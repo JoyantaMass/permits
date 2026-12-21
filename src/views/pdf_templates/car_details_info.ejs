@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&display=swap" rel="stylesheet" />
+  <title>CarSlice</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      line-height: 20px;
+      color: #000000;
+      box-sizing: border-box;
+      font-family: "Montserrat", Helvetica, sans-serif;
+    }
+
+    .main-wrapper {
+      width: 920px;
+      margin: 20px auto;
+      font-family: "Montserrat", Helvetica, sans-serif;
+      font-size: 14px;
+      padding: 0 20px;
+    }
+
+    table tbody tr td {
+      color: #000000;
+      font-size: 14px;
+      font-weight: 400;
+      font-family: "Montserrat", Helvetica, sans-serif;
+    }
+
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+      margin: 0;
+      color: #000000;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    ul li {
+      line-height: 22px;
+      font-size: 14px;
+      font-weight: 400;
+      font-family: "Montserrat", Helvetica, sans-serif;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-wrapper">
+    <!-- Header -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="
+          border-collapse: collapse;
+          border-bottom: 2px solid #3ec3c3;
+        ">
+      <tr>
+        <td style="padding-bottom: 10px">
+          <img src="https://carslice-web-static-content-production.s3.ap-south-1.amazonaws.com/logo.png" alt="CarSlice Logo" style="display: inline-block; vertical-align: middle;" />
+          <h1 style="
+                display: inline-block;
+                vertical-align: middle;
+                margin-left: 15px;
+                font-size: 36px;
+                font-weight: 700;
+              ">
+            CarSlice
+          </h1>
+        </td>
+        <td align="right" style="font-size: 24px; font-weight: 600">
+          www.carslice.com
+        </td>
+      </tr>
+    </table>
+
+    <!-- Estimated Price Quotation -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 20px;margin-top:10px;">
+      <tbody>
+        <tr>
+          <td style="width: 50%">
+            <table width="100%" cellpadding="0" cellspacing="0" style="border: 1px solid #ccc; border-top: 0">
+              <tbody>
+                <tr style="background-color: #28a5ae; color: #fff">
+                  <td colspan="2" style="
+                        padding: 12px 14px 12px 22px;
+                        font-size: 18px;
+                        font-weight: bold;
+                        color: #ffffff;
+                      ">
+                    Estimated Price Quotation
+                  </td>
+                </tr>
+                <tr>
+                  <td style="
+                        padding: 10px 8px 10px 22px;
+                        width: 20%;
+                        font-size: 14px;
+                        font-weight: 400;
+                        border-bottom: 1px solid #ccc;
+                        vertical-align: top;
+                      ">
+                    Model:
+                  </td>
+                  <td style="
+                        padding: 10px 6px;
+                        font-size: 14px;
+                        font-weight: bold;
+                        border-bottom: 1px solid #ccc;
+                      ">
+                    <%= model_no || '—' %>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="
+                        padding: 10px 8px 10px 22px;
+                        width: 20%;
+                        font-size: 14px;
+                        font-weight: 400;
+                        border-bottom: 1px solid #ccc;
+                        vertical-align: top;
+                      ">
+                    Color:
+                  </td>
+                  <td style="
+                        padding: 10px 6px;
+                        font-size: 14px;
+                        font-weight: bold;
+                        border-bottom: 1px solid #ccc;
+                      ">
+                    <% if (color_name && color_name.length) { %>
+                      <%= color_name.join(', ') %>
+                            <% } else { %>
+                              —
+                            <% } %>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="
+                        padding: 10px 8px 10px 22px;
+                        width: 20%;
+                        font-size: 14px;
+                        font-weight: 400;
+                        vertical-align: top;
+                      ">
+                    City:
+                  </td>
+                  <td style="
+                        padding: 10px 6px;
+                        font-size: 14px;
+                        font-weight: bold;
+                      ">
+                    <% if (city_name && city_name.length) { %>
+                      <%= city_name.join(', ') %>
+                            <% } else { %>
+                              —
+                            <% } %>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td style="width: 50%">
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tbody>
+                <tr>
+                  <td style="text-align: center">
+                  <img src='<%=file_url%>' alt="Car" style="display: inline-block; vertical-align: middle;width: 398px;height: 210px;" />
+                  <!-- <img src='https://carslice-web-static-content-production.s3.ap-south-1.amazonaws.com/uploads/car/CR_2915471823.png' alt="Car" style="display: inline-block; vertical-align: middle;width: 398px;height: 210px;" /> -->
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Car Image & Prices -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 30px">
+      <tr>
+        <td>
+          <table width="100%" cellpadding="5" cellspacing="0"
+            style="border-collapse: collapse; border: 1px solid #dddddd">
+            <tr>
+              <td style="
+                    padding: 10px 8px 10px 22px;
+                    width: 70%;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                Estimated Total On Road Price
+              </td>
+              <td style="
+                    padding: 10px 22px 8px 10px;
+                    font-weight: bold;
+                    width: 30%;
+                    text-align: right;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                INR 
+                <%= on_road_price || '—' %>
+                Lakhs
+              </td>
+            </tr>
+            <tr>
+              <td style="
+                    padding: 10px 8px 10px 22px;
+                    width: 70%;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                Slice Price ( On Road Price / 12 Slices )
+              </td>
+            
+              <td style="
+                    padding: 10px 22px 10px 8px;
+                    font-weight: bold;
+                    width: 30%;
+                    text-align: right;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                INR <%= ticket_price || '—' %> Lakhs
+              </td>
+            </tr>
+            
+            <tr>
+              <td style="
+                    padding: 10px 8px 10px 22px;
+                    width: 70%;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                Car Cost Per Day
+              </td>
+              <td style="
+                    padding: 10px 22px 8px 10px;
+                    font-weight: bold;
+                    width: 30%;
+                    text-align: right;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+                INR 
+                <%= ticket_price_per_day || '—' %>
+              </td>
+            </tr>
+          </table>
+          <p style="
+                font-size: 14px;
+                line-height: 22px;
+                font-weight: 400;
+                color: #000000;
+                margin-top: 14px;
+                text-align: center;
+                padding: 0 30px;
+              ">
+            <span style="color: #ff0000">*</span> These Are Estimated Prices
+            As Per The Announcement By The Brand, Actual Price Depends On The
+            Discounts, State Taxes Accessories And Additional Packages Etc.
+            Car Slice Doesn’t Make Money In Buying And Selling Of The Car.
+          </p>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Slice Details -->
+    <div style="
+          background-color: #28a2ad;
+          padding: 10px 22px;
+          color: white;
+          font-size: 18px;
+          font-weight: bold;
+          display: inline-block;
+        ">
+      CarSlice - Slice Details
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-bottom: 20px">
+      <tr style="background-color: #ffffff">
+        <td style="
+                    padding: 9px;
+                    border-left: 1px solid #dddddd;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                    font-weight: 600;
+                    padding-left: 20px;
+                  ">
+          No of Slices
+        </td>
+        <td style="
+                    padding: 9px;
+                    font-weight: 600;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+          LLP- Ownership %
+        </td>
+        <td style="
+                    padding: 9px;
+                    font-weight: 600;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+          Usage per year
+        </td>
+        <td style="
+                    padding: 9px;
+                    font-weight: 600;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+          Total usage for 5 years
+        </td>
+        <td style="
+                    padding: 9px;
+                    font-weight: 600;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+          Slice price
+        </td>
+        <td style="
+                    padding: 9px;
+                    border-right: 1px solid #dddddd;
+                    border-top: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                    font-weight: 600;
+                  ">
+          AMC per year
+        </td>
+      </tr>
+      <% if (ticket_details && ticket_details.length) { %>
+        <% ticket_details.forEach(function(t){ %>
+          <tr>
+            <td style="
+                    padding: 9px;
+                    padding-left: 20px;
+                    border-left: 1px solid #dddddd;
+                    border-bottom: 1px solid #dddddd;
+                  ">
+              <%= t.no_of_tickets %>
+            </td>
+            <td style="padding: 9px;border-bottom: 1px solid #dddddd;">
+              <%= t.llp_ownership %>
+            </td>
+            <td style="padding: 9px;border-bottom: 1px solid #dddddd;">
+              <%= t.usage_per_year %> days
+            </td>
+            <td style="padding: 9px;border-bottom: 1px solid #dddddd;">
+              <%= t.total_usage_5_years %> days
+            </td>
+            <td style="padding: 9px;border-bottom: 1px solid #dddddd;">INR <%= t.ticket_price %> L</td>
+            <td style="padding: 9px; border-right: 1px solid #dddddd;border-bottom: 1px solid #dddddd;">
+              INR <%= t.amc_per_year %>
+            </td>
+          </tr>
+           <% } ) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="small">No ticket details available</td>
+            </tr>
+            <% } %>
+    </table>
+
+    <!-- Annual Maintenance -->
+    <h3 style="
+          text-align: center;
+          font-size: 24px;
+          font-weight: 700;
+          color: #000000;
+          margin-bottom: 20px;
+        ">
+      Annual Maintenance Services
+    </h3>
+    <table width="100%" cellpadding="0" cellspacing="0" style="
+          border-collapse: collapse;
+          margin-bottom: 20px;
+          border: 1px solid #dddddd;
+        ">
+      <tr>
+        <td style="padding: 10px 8px 10px 22px">
+          Annual Maintenance Charges Per Year Per Slice (Discount: <%= amc_discount_percentage%>%)
+        </td>
+        <td style="
+              padding: 10px 22px 10px 8px;
+              font-weight: 700;
+              color: red;
+              text-align: right;
+            ">
+          <span style="
+                text-decoration: line-through;
+                color: #000000;
+                font-weight: 700;
+              ">₹<%=strick_amc_price%></span>
+          <%= amc_discount_percentage == 100 ? "" : amc_discount_price%>
+        </td>
+      </tr>
+    </table>
+    <p style="
+          font-size: 14px;
+          line-height: 22px;
+          color: #000000;
+          padding: 0px 40px;
+          text-align: center;
+          margin-bottom: 20px;
+        ">
+      AMC (Annual Maintenance Charges) Which Covers Annual Maintenance
+      Services Includes Both Car / Vehicle/Asset Maintenance (Add-On) &
+      Carslice Platform Services And Is Described Below:
+    </p>
+
+    <div style="
+          background-color: #28a2ad;
+          padding: 10px 22px;
+          color: white;
+          font-size: 18px;
+          font-weight: bold;
+          display: inline-block;
+        ">
+      Car / Vehicle/Asset Maintenance (Add-on)
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="border-collapse: collapse; margin-bottom: 20px;border:1px solid #ddd">
+      <tr>
+        <td style="padding:14px 14px 10px 22px">
+          <p>
+            1. Insurance Premium (1" Party - Comprehensive) for 2nd, 3rd, 4th
+            & 5th Year.
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>2. Insurance Premium (3rd Party) for 4th, 5th & 6th Year.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>3. Periodic Service at regular intervals.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>4. Tyre Replacement as per brand guidelines</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 14px 22px">
+          <p>5. Battery Replacement</p>
+        </td>
+      </tr>
+      </tr>
+    </table>
+        <!-- Footer -->
+    <!-- <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-top: 20px">
+      <tr>
+        <td style="border-bottom: 2px solid #3ec3c3" colspan="4">
+          <img src="https://carslice-web-static-content-production.s3.ap-south-1.amazonaws.com/logo.png" alt="CarSlice Logo" style="
+                display: inline-block;
+                vertical-align: bottom;
+                padding-bottom: 14px;
+              " />
+          <p style="
+                display: inline-block;
+                vertical-align: bottom;
+                font-size: 24px;
+                font-weight: 700;
+                padding-left: 20px;
+                margin-bottom: 12px;
+                padding-bottom: 14px;
+              ">
+            Car Slice Innovation Private Limited
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Address:</span> Krishana Kunj 1187/23
+          Ghole Road Shivaji Nagar Pune 411005
+        </td>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Email:</span> info@carslice.com
+        </td>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Contact:</span> +91 9823-8888-70
+        </td>
+      </tr>
+    </table> -->
+      <div style="background-color: white; height: 40px;"></div>
+
+    <!-- Header -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="
+          border-collapse: collapse;
+          margin-bottom: 20px;
+          margin-top: 15px;
+          border-bottom: 2px solid #3ec3c3;
+        ">
+      <tr>
+        <td style="padding-bottom: 10px">
+          <img src="https://carslice-web-static-content-production.s3.ap-south-1.amazonaws.com/logo.png" alt="CarSlice Logo" style="display: inline-block; vertical-align: middle;" />
+          <h1 style="
+                display: inline-block;
+                vertical-align: middle;
+                margin-left: 15px;
+                margin-top: 15px;
+                font-size: 36px;
+                font-weight: 700;
+              ">
+            CarSlice
+          </h1>
+        </td>
+        <td align="right" style="font-size: 24px; font-weight: 600;margin-top:20px">
+          www.carslice.com
+        </td>
+      </tr>
+    </table>
+
+    <div style="
+          background-color: #28a2ad;
+          padding: 10px 22px;
+          color: white;
+          font-size: 18px;
+          font-weight: bold;
+          display: inline-block;
+        ">
+      Car Slice Platform Services
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="border-collapse: collapse; margin-bottom: 30px;border:1px solid #ddd">
+      <tr>
+        <td style="padding:14px 14px 10px 22px">
+          <p>1. Maintaining LLP (Limited Liability Partnership) filling, auditing and any other legal compliances etc.
+            periodically.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>2. Car Slice assigned driver drops car to the user / Co-owners and pickup from the user/Co-owners.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>3. Car park facility.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 10px 22px">
+          <p>4. Car service and maintenance at regular intervals.</p>
+          <ul style="list-style-type: lower-alpha;padding-left: 34px;padding-top: 4px;">
+            <li>Car wash on every reservation.</li>
+            <li>Monthly once/twice deep cleaning.</li>
+            <li>Periodic car servicing at authorised service centre.</li>
+          </ul>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 14px 22px">
+          <p>5. Platform Fees for managing users to follow platform guidelines to ensure fair sharing of cost and usage
+            of the vehicle among co-owner(s).</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 14px 22px">
+          <p>6. Managing accidental issues and Insurance claims.</p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 14px 14px 22px">
+          <p>7. Managing reservations at Car Slice app.</p>
+        </td>
+      </tr>
+      </tr>
+    </table>
+
+    <div style="
+          background-color: #28a2ad;
+          padding: 10px 22px;
+          color: white;
+          font-size: 18px;
+          font-weight: bold;
+          display: inline-block;
+        ">
+      Car Slice One Time Charges
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0"
+      style="border-collapse: collapse; margin-bottom: 30px;border:1px solid #ddd">
+      <tr>
+        <td style="padding:14px 10px 10px 22px;vertical-align: top;">
+          <p>
+            A. Community Access Fee Per User (Discount: <%=community_discount_percentage %>%)
+          </p>
+        </td>
+        <td style="padding:14px 22px 10px 10px;font-weight: 700;font-size: 16px;
+              color: red; text-align: right;vertical-align: top;">
+          <span style="
+                text-decoration: line-through;
+                color: #000000;
+              ">  <%=strick_community_price ? '₹' + strick_community_price : "" %> </span>
+          <%=community_discount_price %>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 10px 10px 22px;vertical-align: top;">
+          <p>B. One Time Setup Fee Per Slice (Discount: <%=subscription_discount_percentage%>%)</p>
+          <ul style="list-style-type: lower-alpha;padding-left: 34px;padding-top: 4px;">
+            <li>Formation of LLP</li>
+            <li>Setup Bank Account & Escrow Account</li>
+            <li>First Full Tank Fuel</li>
+            <li>First FASTag Recharge of 5,000/-</li>
+            <li>Misc. Charges (Like Document Charges etc.)</li>
+          </ul>
+        </td>
+        <td style="padding:14px 22px 10px 10px;font-weight: 700;font-size: 16px;
+              color: red; text-align: right;vertical-align: top;">
+          <span style="
+                text-decoration: line-through;
+                color: #000000;
+              "><%=strick_subscription_price ?'₹'+strick_subscription_price : ""%></span>
+          <%=subscription_discount_price%>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0px 10px 14px 22px;vertical-align: top;">
+          <p>C. Exit/Transfer/Sell Co-ownership Per Slice (Discount: <%=transfer_discount_percentage%>%)</p>
+          <ul style="list-style-type: lower-alpha;padding-left: 34px;padding-top: 4px;">
+            <li>Identifying potential buyer</li>
+            <li>Legal/Transaction Paperwork</li>
+          </ul>
+        </td>
+        <td style="padding:14px 22px 10px 10px;font-weight: 700;font-size: 16px;
+              color: red; text-align: right;vertical-align: top;">
+          <span style="
+                text-decoration: line-through;
+                color: #000000;
+              "><%= strick_transfer_price ? '₹'+strick_transfer_price : ""%></span>
+          <%=transfer_discount_price%>
+        </td>
+      </tr>
+      </tr>
+    </table>
+
+    <!-- Footer -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-top: 40px">
+      <tr>
+        <td style="border-bottom: 2px solid #3ec3c3" colspan="4">
+          <img src="https://carslice-web-static-content-production.s3.ap-south-1.amazonaws.com/logo.png" alt="CarSlice Logo" style="
+                display: inline-block;
+                vertical-align: bottom;
+                padding-bottom: 14px;
+              " />
+          <p style="
+                display: inline-block;
+                vertical-align: bottom;
+                font-size: 24px;
+                font-weight: 700;
+                padding-left: 20px;
+                margin-bottom: 12px;
+                padding-bottom: 14px;
+              ">
+            Car Slice Innovation Private Limited
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Address:</span> Krishana Kunj 1187/23
+          Ghole Road Shivaji Nagar Pune 411005
+        </td>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Email:</span> info@carslice.com
+        </td>
+        <td style="padding-top: 14px">
+          <span style="font-weight: 600">Contact:</span> +91 9823-8888-70
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+
+</html>

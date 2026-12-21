@@ -1,0 +1,61 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Confirmation</title>
+  <style>
+    body { margin:0; padding:0; font-family: Arial, Helvetica, sans-serif; background-color: #f5f7fb; color: #222; }
+    .wrapper { width:100%; table-layout: fixed; background-color: #f5f7fb; padding: 20px 0; }
+    .main { background: #ffffff; margin: 0 auto; width: 100%; max-width: 600px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 18px rgba(15,15,15,0.06); }
+    .header { padding: 20px; text-align: center; }
+    .content { padding: 24px; }
+    h1 { font-size: 22px; margin: 0 0 8px; color: #111827; }
+    p { margin: 12px 0; line-height: 1.5; color: #374151; }
+    .details { background:#f8fafc; padding:12px; border-radius:6px; margin-top:14px; font-size: 14px; }
+    .footer { background: #f8fafc; padding: 16px 24px; text-align: center; font-size: 13px; color: #6b7280; }
+    .small { font-size: 12px; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <center class="wrapper">
+    <table class="main" role="presentation" cellpadding="0" cellspacing="0">
+      <tr>
+        <!-- <td class="header">
+          <h2 style="margin:0;color:#111827;"><%= appName %></h2>
+        </td> -->
+      </tr>
+
+      <tr>
+        <td class="content">
+          <h1>Hello <%= firstName %>,</h1>
+          <p>We’re happy to let you know that your booking has been successfully confirmed! 🎉</p>
+
+          <div class="details">
+            <p style="margin:0;"><strong>Booking Details:</strong></p>
+            <p style="margin:6px 0;">Booking ID: <strong>#<%= bookingId %></strong></p>
+            <p style="margin:6px 0;">Item/Service: <strong><%= carName %></strong></p>
+            <p style="margin:6px 0;">Date &amp; Time: <strong><%= bookingDateTime %></strong></p>
+          </div>
+
+          <p style="margin-top:18px;">👉 You can view or manage your booking anytime from your account.</p>
+
+          <p>If you have any questions, feel free to reach out at <a href="mailto:<%= supportEmail %>"><%= supportEmail %></a>.</p>
+
+          <p>Thank you for choosing <%= appName %>. We look forward to serving you!</p>
+
+          <p style="margin:0 0 4px 0;"><strong>Best regards,</strong></p>
+          <p style="margin:0;"><strong>The <%= appName %> Team</strong></p>
+        </td>
+      </tr>
+
+      <tr>
+        <td class="footer">
+          <p class="small" style="margin:10px;">This is an automated message from <%= appName %>. Please do not reply directly to this email.</p>
+        </td>
+      </tr>
+    </table>
+  </center>
+</body>
+</html>

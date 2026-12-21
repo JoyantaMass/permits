@@ -1,0 +1,22 @@
+---
+description: Checklist when implementing a new API module from a spec
+alwaysApply: false
+---
+
+# Module implementation checklist
+
+Use with skill `implement-api-module` and [docs/templates/api-spec-template.md](../../docs/templates/api-spec-template.md).
+
+1. Spec complete (request, response, DB, business rules, reference module)
+2. Plan posted (files, routes, risks)
+3. Model + queries
+4. Middleware validation
+5. Service + business rules
+6. Controller + logging
+7. Routes + `methodNotAllowed`
+8. `app_routing.ts` if new prefix
+9. Tests (`npm test`)
+10. Build (`npm run build`)
+11. PR checklist output
+
+If spec is incomplete, stop at step 1 and ask.

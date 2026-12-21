@@ -1,0 +1,44 @@
+{
+  "api_name": "Menu Search List In School Menu Tab",
+  "url": "base_url/v1/admin/menu/menuSerachListInSchool",
+  "auth": "Yes",
+  "domain": "menu",
+  "reference_module": "menu",
+  "route_mount": "/admin/menu",
+  "request": {
+    "school_unique_id": "SCH0001",
+    "first": 0,
+    "rows": 10,
+    "globalfilter": ""
+  },
+  "response": {
+    "response": {
+      "data": {
+        "count": 2,
+        "rows": [
+          {
+            "menu_unique_id": "MN0002",
+            "menu_name": "Chips"
+          }
+        ]
+      },
+      "status": {
+        "msg": "Menus fetched successfully",
+        "action_status": true
+      },
+      "publish": {
+        "version": "1.0.0",
+        "developer": "www.massoftind.com"
+      }
+    }
+  },
+  "business_rules": [
+    "Filter menus by school_unique_id",
+    "Pagination: first, rows; search: globalfilter"
+  ],
+  "assumptions": [],
+  "database": {
+    "tables": []
+  },
+  "out_of_scope": ""
+}
