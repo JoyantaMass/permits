@@ -1,11 +1,13 @@
-import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse } from "../interface/master_interface";
+import { Op, where } from "sequelize";
+import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse } from "../interface/master_interface";
 
 import { MasterColorSwatchesModel } from '../models/model.master_color_swatches';
-
+import { MasterStatesModel } from '../models/model.master_states';
 
 export class MasterService {
 
   private _masterColorSwatchesModel = new MasterColorSwatchesModel();
+  private _masterStatesModel = new MasterStatesModel();
 
   initLog() {
     global.logs.logObj.file_name = "V1-MasterService";
@@ -137,4 +139,46 @@ export class MasterService {
       return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
     }
   }
+
+  async getStateListService(reqData: IStateListControllerRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getColourListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+      let response: IGetStateListResponse = {
+        count: 0,
+        rows: []
+      };
+
+      // GET STATE LIST WITH PAGINATION, SORTING AND FILTERING
+      const { count, rows }: any = await this._masterStatesModel.getStateList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State list response:', JSON.stringify({ count, rows })]);
+
+      response.count = count;
+
+      response.rows = rows.map((elm: any) => {
+        return {
+          state_id: Number(elm.state_id),
+          state_name: elm.state_name,
+          code: elm.hex_code,
+          fuel_permit_stock: elm.fuel_permit_stock,
+          trip_permit_stock: elm.trip_permit_stock,
+          combo_permit_stock: elm.combo_permit_stock,
+          is_published: elm.status,
+          configuration_status: elm.configuration_status,
+          // created_at: global.Helpers.getDateTimeOnlyWithFormat(elm.added_timestamp, 'MMM DD, YYYY'),
+          // updated_at: elm.updated_at ? global.Helpers.getDateTimeOnlyWithFormat(elm.updated_timestamp, 'MMM DD, YYYY') : ""
+        }
+      });
+
+      return global.Helpers.makeSuccessServiceStatus(`State list fetched successfully.`, response);
+
+    } catch (err: any) {
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
 } 

@@ -51,3 +51,32 @@ export interface IColorDeleteControllerRequest {
 }
 
 
+
+
+export interface IStateListControllerRequest {
+  first: number;
+  rows: number;
+  sortField?: string;
+  sortOrder?: number;
+  filters: {
+      permit_type: number,
+  };
+  globalFilter?: string;
+  // status?: number | string;
+}
+export interface IStateListObj {
+  state_id: number;
+  state_name: string;
+  code: string;
+  fuel_permit_stock: number;
+  trip_permit_stock: number;
+  combo_permit_stock: number;
+  is_published: number;
+  configuration_status: number;
+  created_at: string;
+  updated_at: string;
+}
+export interface IGetStateListResponse {
+  count: number;
+  rows: IStateListObj[];
+}

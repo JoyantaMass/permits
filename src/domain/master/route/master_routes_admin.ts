@@ -6,25 +6,27 @@ const methodNotAllowed = (req: Request, res: Response, next: NextFunction) => gl
 
 import { common_middleware } from '../../../helper/common_middleware';
 import { MasterMiddleware } from '../middleware/master_middleware';
+import { MasterMiddlewareNew } from '../middleware/master_middleware_new';
 
 const masterMiddleware = new MasterMiddleware();
+const masterMiddlewareNew = new MasterMiddlewareNew();
 const commonmiddleware = new common_middleware();
 
 import { MasterControllerAdmin } from '../controller/master_controller_admin';
 const masterController = new MasterControllerAdmin();
 
 
-let addEditColorMiddleware: any[] = [
-  commonmiddleware.validateFormData,
-  commonmiddleware.validateToken,
-  commonmiddleware.checkAllPermission,
-  masterMiddleware.addEditColorValidationRule(),
-  commonmiddleware.checkforerrors
-];
+// let addEditColorMiddleware: any[] = [
+//   commonmiddleware.validateFormData,
+//   commonmiddleware.validateToken,
+//   commonmiddleware.checkAllPermission,
+//   masterMiddleware.addEditColorValidationRule(),
+//   commonmiddleware.checkforerrors
+// ];
 
-router.route('/addEditColour')
-  .post(addEditColorMiddleware, masterController.addEditColorController)
-  .all(methodNotAllowed);
+// router.route('/addEditColour')
+//   .post(addEditColorMiddleware, masterController.addEditColorController)
+//   .all(methodNotAllowed);
 
 let colorListMiddleware: any[] = [
   commonmiddleware.validateFormData,
@@ -36,6 +38,18 @@ let colorListMiddleware: any[] = [
 
 router.route('/colourList')
   .post(colorListMiddleware, masterController.colorListController)
+  .all(methodNotAllowed);
+
+let stateListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStateListValidator(),
+  commonmiddleware.checkforerrors
+];
+
+router.route('/stateManagement')
+  .post(stateListMiddleware, masterController.stateListController)
   .all(methodNotAllowed);
 
 export const master_routing_admin = router; 

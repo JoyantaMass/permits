@@ -20,7 +20,8 @@ export interface IVerifyOtp {
     device_model?: string;
     device_version?: string;
 
-}export interface IlogoutControllerRequest {
+}
+export interface IlogoutControllerRequest {
     device_uid: string
     logged_in_user_id?:string
 }

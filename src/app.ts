@@ -29,7 +29,7 @@ declare global {
   var logs: typeof winlog;
   var path: typeof pathModule;
   var helper_config: typeof helperConfig;
-  var encrypt_decrypt_helper: typeof encrypt_decypt_helper
+  var encrypt_decrypt_helper: typeof encrypt_decypt_helper;
 }
 
 global.Helpers = global_helper;

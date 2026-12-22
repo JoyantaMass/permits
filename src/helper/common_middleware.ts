@@ -285,14 +285,14 @@ export class common_middleware {
      * @description : CHECK ALL PERMISSION
     */
     public checkAllPermission = async (req: Request, res: Response, next: NextFunction) => {
+        // console.log(JSON.stringify(req.body));
         try {
             const userId: any = global.Helpers.decryptId(req.body.loginDetails.verifiedData.param.user_id);
             const action_id: number = req.body.action_id
             if(!action_id){
                  return global.Helpers.forbiddenStatusBuild(res, "Access denied.")
             }
-            const user_details = await this._authUserModel.getUserParmission(userId);
-
+            const user_details = await this._authUserModel.getUserParmission(userId);            
             if (!user_details || !Array.isArray(user_details.dataValues.rrm.access_permission) || user_details.dataValues.rrm.access_permission.length == 0) {
                 return global.Helpers.forbiddenStatusBuild(res, "Access denied.")
             }

@@ -48,7 +48,7 @@ export class AuthService {
         where: {
           user_email: reqData.email,
           user_status: 1,
-          user_type: {[Op.ne]: 3}
+          // user_type: {[Op.ne]: 3}
         },
         raw: true
       }) as { auth_user_id: number; user_email: string; user_pwd: string; user_type: string };

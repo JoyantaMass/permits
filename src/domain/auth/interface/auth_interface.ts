@@ -73,3 +73,14 @@ export interface IResetPasswordReq {
     new_password: String,
     confirm_password: String
 }
+// export interface ILoginUser {
+//     email: string;
+//     password: string;
+//     browser_id: string;
+//     browser_name: string;
+//     browser_version: string;
+//     session_id: string;
+//     device_os_type: number;
+//     client_secret: string;
+//     api_version: string;
+// }

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { MasterService } from "../service/master_service";
-import { IColorAddEditControllerRequest, IColorListControllerRequest } from "../interface/master_interface";
+import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest } from "../interface/master_interface";
 
 export class MasterControllerAdmin {
   private _masterService = new MasterService();
@@ -74,7 +74,7 @@ export class MasterControllerAdmin {
         sortOrder: request.body.sortOrder,
         sortField: request.body.sortField
       };
-
+      
       const colorListResponse: any = await this._masterService.getColorListService(requestParam);
       global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(colorListResponse)]);
 
@@ -86,6 +86,42 @@ export class MasterControllerAdmin {
         return global.Helpers.badRequestStatusBuild(response, colorListResponse.status_message);
       }
     } catch (error: any) {
+      // console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+  public stateListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'stateListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStateListControllerRequest = {
+                first: request.body.first,
+                rows: request.body.rows,
+                sortField: request.body.sortField,
+                sortOrder: request.body.sortOrder,
+                filters: {
+                    permit_type: request.body.filters?.permit_type,
+                },
+                globalFilter: request.body.globalfilter,
+            };
+      const stateListResponse: any = await this._masterService.getStateListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateListResponse)]);
+      // console.log(JSON.stringify(stateListResponse));
+
+      if (stateListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, stateListResponse.data_sets, stateListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, stateListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
       global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
       global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
     }
