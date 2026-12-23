@@ -47,9 +47,33 @@ let stateListMiddleware: any[] = [
   masterMiddlewareNew.NewStateListValidator(),
   commonmiddleware.checkforerrors
 ];
-
 router.route('/stateManagement')
   .post(stateListMiddleware, masterController.stateListController)
+  .all(methodNotAllowed);
+
+
+let statePriceConfigurationListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStatePriceConfigurationListValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/priceConfiguration')
+  .post(statePriceConfigurationListMiddleware, masterController.statePriceConfigurationListController)
+  .all(methodNotAllowed);
+
+
+
+let statePriceConfigurationUpdateMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStatePriceConfigurationUpdateValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/priceConfigurationUpdate')
+  .post(statePriceConfigurationUpdateMiddleware, masterController.statePriceConfigurationUpdateController)
   .all(methodNotAllowed);
 
 export const master_routing_admin = router; 

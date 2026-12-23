@@ -54,4 +54,95 @@ export class MasterMiddlewareNew {
                 .withMessage('Global filter must be a string'),
         ];
     }
+
+    NewStatePriceConfigurationListValidator(): object {
+
+        return [
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater that 0')
+        ];
+
+    }
+
+    NewStatePriceConfigurationUpdateValidator(): object {
+        return [
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater that 0'),
+            check('compliance_report_period')
+                .optional({ checkFalsy: true })
+                .custom((value, { req }) => {
+                    const compliance_report_period = req.body.compliance_report_period
+                
+                    if (compliance_report_period === undefined || compliance_report_period === null || compliance_report_period === '') {
+                        return true;
+                    }
+
+                    if (![0, 1, 2, 3, "0", "1", "2", "3"].includes(compliance_report_period)) {
+                        throw new Error('compliance_report_period must be in between 1 to 3, where 1 = W (Weekly), 2 = M (Monthly), 3 = Y (Yearly)');
+                    }
+
+                    return true;
+                }),
+            // Validate that permits_price_configuration is a non-empty array
+            check('permits_price_configuration')
+                .isArray({ min: 1 })
+                .withMessage('permits_price_configuration must be a non-empty array'),
+
+            // Validate each item inside permits_price_configuration
+            check('permits_price_configuration.*.price_configuration_id')
+                .notEmpty()
+                .withMessage('price_configuration_id is required')
+                .isInt({ min: 1 })
+                .withMessage('price_configuration_id must be a positive integer'),
+
+            check('permits_price_configuration.*.permit_category')
+                .notEmpty()
+                .withMessage('permit_category is required')
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+
+            check('permits_price_configuration.*.permit_type')
+                .notEmpty()
+                .withMessage('permit_type is required')
+                .isIn([1, 2])
+                .withMessage('permit_type must be 1 (Instant) or 2 (Click)'),
+
+            check('permits_price_configuration.*.permit_fees')
+                .optional()
+                .isFloat({ min: 0 })
+                .withMessage('permit_fees must be a valid non-negative decimal number'),
+
+            check('permits_price_configuration.*.processing_fees')
+                .optional()
+                .isFloat({ min: 0 })
+                .withMessage('processing_fees must be a valid non-negative decimal number'),
+
+            check('permits_price_configuration.*.fax_delivery_fees')
+                .optional()
+                .isFloat({ min: 0 })
+                .withMessage('fax_delivery_fees must be a valid non-negative decimal number'),
+
+            check('permits_price_configuration.*.overladen_fees')
+                .optional()
+                .isFloat({ min: 0 })
+                .withMessage('overladen_fees must be a valid non-negative decimal number'),
+
+            check('permits_price_configuration.*.validity_period')
+                .optional()
+                .isIn([1, 7, 30, 90])
+                .withMessage('validity_period must be 1, 7, 30, or 90'),
+
+            check('permits_price_configuration.*.status')
+                .optional()
+                .isIn([0, 1])
+                .withMessage('status must be 0 (Disabled) or 1 (Enabled)'),
+        ];
+
+    }
 }

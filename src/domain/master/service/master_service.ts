@@ -1,13 +1,18 @@
 import { Op, where } from "sequelize";
-import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse } from "../interface/master_interface";
+import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest } from "../interface/master_interface";
 
 import { MasterColorSwatchesModel } from '../models/model.master_color_swatches';
 import { MasterStatesModel } from '../models/model.master_states';
+import { StatePriceConfigurationModel } from '../models/model.state_price_configuration';
+import { FilesModel } from '../models/model.files';
 
 export class MasterService {
 
   private _masterColorSwatchesModel = new MasterColorSwatchesModel();
   private _masterStatesModel = new MasterStatesModel();
+  private _statePriceConfigurationModel = new StatePriceConfigurationModel();
+  private _filesModel = new FilesModel();
+
 
   initLog() {
     global.logs.logObj.file_name = "V1-MasterService";
@@ -181,4 +186,127 @@ export class MasterService {
   }
 
 
+  async getStatePriceConfigurationListService(reqData: IStatePriceConfigurationListRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getStatePriceConfigurationListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+
+      const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['compliance_report_period'], where: { state_id: reqData.state_id }, raw: true });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      };
+
+      console.log("\n\n=====Existing State=====\n\n"+JSON.stringify(existingState));
+
+      let response: any = {
+        count: 0,
+        compliance_report_period: existingState.compliance_report_period,
+        rows: []
+      };
+
+      
+      const { count, rows }: any = await this._statePriceConfigurationModel.getStatePriceConfigurationList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Price Configuration list response:', JSON.stringify({ count, rows })]);
+
+      response.count = count;
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(rows));
+      // response.rows = rows;
+
+      const permit_categories: Record<number, string> = {
+        1: "Fuel",
+        2: "Trip",
+        3: "Combo Trip"
+      }
+      const validity_periods: Record<number, string> = {
+        1: "3 Days(72 Hours)",
+        7: "7 Days",
+        30: "30 Days",
+        90: "90 Days"
+      }
+      response.rows = rows.map((elm: any) => {
+        const permit_category_id = Number(elm.permit_category);
+        const validity_period_id = Number(elm.validity_period);
+
+        const result: any = {
+          price_configuration_id: Number(elm.price_configuration_id),
+          state_id: Number(elm.fk_state_id),
+          permit_category: permit_category_id, // 1=> Fuel, 2=> Trip, 3=> Combo Trip          
+          permit_type: Number(elm.permit_type), // 1=> Instant, 2=> Click
+          permit_fees: Number(elm.permit_fees).toFixed(2),
+          processing_fees: Number(elm.processing_fees).toFixed(2),
+          fax_delivery_fees: Number(elm.fax_delivery_fees).toFixed(2),
+          overladen_fees: Number(elm.overladen_fees).toFixed(2),
+          validity_period: validity_period_id, // 1=> 3 Days(72 Hours), 7=> 7 Days, 30=> 30 Days, 90=> 90 Days,
+          file: elm.file?.file_name ?? "",
+          file_id: elm.file?.file_id ? Number(elm.file.file_id) : null,         
+          status: Number(elm.status) // 1=> Enabled, 0=> Disabled
+        };
+
+        
+        if (permit_categories[permit_category_id]) {
+          result.permit_category_name = permit_categories[permit_category_id];
+        }
+
+        if (validity_periods[validity_period_id]) {
+          result.validity_period_name = validity_periods[validity_period_id];
+        }        
+
+        return result;
+      });
+      console.log("\n\n=======Formatted Response========\n\n"+JSON.stringify(response));
+      return global.Helpers.makeSuccessServiceStatus(`State list fetched successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async updateStatePriceConfigurationService(reqData: IStatePriceConfigurationUpdateRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'updateStatePriceConfigurationService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    const { state_id, compliance_report_period, permits_price_configuration } = reqData;
+    try {
+
+      const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['compliance_report_period'], where: { state_id: reqData.state_id }, raw: true });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      };
+
+      console.log("\n\n=====Existing State=====\n\n"+JSON.stringify(existingState));
+
+      let response: any = {
+        updated_count: 0,
+        price_configuration_ids: []
+      };
+
+      
+      const update_state_price_conf: any = await this._statePriceConfigurationModel.UpdateStatePriceConfiguration(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Price Configuration update response:', JSON.stringify(update_state_price_conf)]);
+
+      console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(update_state_price_conf));
+      response.updated_count = update_state_price_conf.updated_count;      
+      response.price_configuration_ids = update_state_price_conf.price_configuration_ids;
+      
+      
+      return global.Helpers.makeSuccessServiceStatus(`Price configuration updated successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
 } 

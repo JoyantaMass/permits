@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { MasterService } from "../service/master_service";
-import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest } from "../interface/master_interface";
+import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest } from "../interface/master_interface";
 
 export class MasterControllerAdmin {
   private _masterService = new MasterService();
@@ -119,6 +119,66 @@ export class MasterControllerAdmin {
       } else {
         global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateListResponse.status_message], 'ERROR');
         return global.Helpers.badRequestStatusBuild(response, stateListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public statePriceConfigurationListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'statePriceConfigurationListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStatePriceConfigurationListRequest = {
+                state_id: request.body.state_id,
+            };
+      const stateListResponse: any = await this._masterService.getStatePriceConfigurationListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateListResponse)]);
+      // console.log(JSON.stringify(stateListResponse));
+
+      if (stateListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, stateListResponse.data_sets, stateListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, stateListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public statePriceConfigurationUpdateController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'statePriceConfigurationUpdateController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStatePriceConfigurationUpdateRequest = {
+                state_id: request.body.state_id,
+                compliance_report_period: request.body.compliance_report_period,
+                permits_price_configuration: request.body.permits_price_configuration,
+            };
+      const statePriceConfigurationUpdateResponse: any = await this._masterService.updateStatePriceConfigurationService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(statePriceConfigurationUpdateResponse)]);
+      // console.log(JSON.stringify(statePriceConfigurationUpdateResponse));
+
+      if (statePriceConfigurationUpdateResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(statePriceConfigurationUpdateResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, statePriceConfigurationUpdateResponse.data_sets, statePriceConfigurationUpdateResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", statePriceConfigurationUpdateResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, statePriceConfigurationUpdateResponse.status_message);
       }
     } catch (error: any) {
       console.log(error);

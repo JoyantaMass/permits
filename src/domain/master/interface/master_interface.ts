@@ -80,3 +80,27 @@ export interface IGetStateListResponse {
   count: number;
   rows: IStateListObj[];
 }
+
+
+
+export interface IStatePriceConfigurationListRequest {
+  state_id: number;
+}
+
+
+export interface PermitPriceConfiguration {
+  price_configuration_id: number; // Required
+  permit_category: 1 | 2 | 3; // Required: 1 => Fuel, 2 => Trip, 3 => Combo Trip
+  permit_type: 1 | 2; // Required: 1 => Instant, 2 => Click
+  permit_fees?: number;
+  processing_fees?: number;
+  fax_delivery_fees?: number;
+  overladen_fees?: number;
+  validity_period?: 1 | 7 | 30 | 90; // 1 => 3 Days(72 Hours), 7 => 7 Days, 30 => 30 Days, 90 => 90 Days
+  status?: 0 | 1; // 1 => Enabled, 0 => Disabled
+}
+export interface IStatePriceConfigurationUpdateRequest {
+  state_id: number; // Required
+  compliance_report_period?: 1 | 2 | 3; // 1 = W (Weekly), 2 = M (Monthly), 3 = Y (Yearly)
+  permits_price_configuration: PermitPriceConfiguration[];
+}
