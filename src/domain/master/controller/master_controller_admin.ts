@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { MasterService } from "../service/master_service";
-import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest } from "../interface/master_interface";
+import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest } from "../interface/master_interface";
 
 export class MasterControllerAdmin {
   private _masterService = new MasterService();
@@ -186,4 +186,106 @@ export class MasterControllerAdmin {
       global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
     }
   }
+
+
+  public stateInventoryAddController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'stateInventoryAddController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStateInventoryAddRequest = {
+                state_id: request.body.state_id,
+                permit_category: request.body.permit_category,
+                prefix: request.body.prefix,
+                start_number: request.body.start_number,
+                total_permit: request.body.total_permit
+            };
+      const stateInventoryAddResponse: any = await this._masterService.addStateInventoryService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateInventoryAddResponse)]);
+      // console.log(JSON.stringify(stateInventoryAddResponse));
+
+      if (stateInventoryAddResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateInventoryAddResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, stateInventoryAddResponse.data_sets, stateInventoryAddResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateInventoryAddResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, stateInventoryAddResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public stateInventoryHistoryListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'stateInventoryHistoryListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStateInventoryHistoryRequest = {
+                first: request.body.first,
+                rows: request.body.rows,
+                sortField: request.body.sortField,
+                sortOrder: request.body.sortOrder,
+                filters: request.body.filters,
+                globalFilter: request.body.globalfilter
+            };
+      const stateInventoryHistoryListResponse: any = await this._masterService.getInventoryHistoryListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateInventoryHistoryListResponse)]);
+      // console.log(JSON.stringify(stateInventoryHistoryListResponse));
+
+      if (stateInventoryHistoryListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateInventoryHistoryListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, stateInventoryHistoryListResponse.data_sets, stateInventoryHistoryListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateInventoryHistoryListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, stateInventoryHistoryListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public permitInventoryListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'permitInventoryListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IPermitInventoryRequest = {
+                first: request.body.first,
+                rows: request.body.rows,
+                sortField: request.body.sortField,
+                sortOrder: request.body.sortOrder,
+                filters: request.body.filters,
+                globalFilter: request.body.globalfilter
+            };
+      const stateInventoryHistoryListResponse: any = await this._masterService.getPermitInventoryListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateInventoryHistoryListResponse)]);
+      // console.log(JSON.stringify(stateInventoryHistoryListResponse));
+
+      if (stateInventoryHistoryListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateInventoryHistoryListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, stateInventoryHistoryListResponse.data_sets, stateInventoryHistoryListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateInventoryHistoryListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, stateInventoryHistoryListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+  
 } 

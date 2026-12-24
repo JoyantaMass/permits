@@ -76,4 +76,44 @@ router.route('/priceConfigurationUpdate')
   .post(statePriceConfigurationUpdateMiddleware, masterController.statePriceConfigurationUpdateController)
   .all(methodNotAllowed);
 
-export const master_routing_admin = router; 
+
+
+let stateInventoryAddMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStateInventoryAddMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/addInventory')
+  .post(stateInventoryAddMiddleware, masterController.stateInventoryAddController)
+  .all(methodNotAllowed);
+
+
+
+let stateInventoryHistoryListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStateInventoryHistoryListMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/inventoryHistory')
+  .post(stateInventoryHistoryListMiddleware, masterController.stateInventoryHistoryListController)
+  .all(methodNotAllowed);
+
+
+
+let permitInventoryListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewPermitInventoryListMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/permitInventory')
+  .post(permitInventoryListMiddleware, masterController.permitInventoryListController)
+  .all(methodNotAllowed);
+
+
+export const master_routing_admin = router;

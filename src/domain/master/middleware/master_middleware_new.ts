@@ -145,4 +145,130 @@ export class MasterMiddlewareNew {
         ];
 
     }
+
+    NewStateInventoryAddMiddlewareValidator(): object {
+        return [
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater that 0'),
+            check('permit_category')
+                .notEmpty()
+                .withMessage('permit_category is required')
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+            check('prefix')
+                .notEmpty()
+                .withMessage('Prefix is required')
+                .isString()
+                .withMessage('Prefix must be a string'),
+            check('start_number')
+                .notEmpty()
+                .withMessage('Start Number is required')
+                .isInt({ min: 1 })
+                .withMessage('Start Number must be a positive integer'),
+            check('total_permit')
+                .notEmpty()
+                .withMessage('Total Permit is required')
+                .isInt({ min: 1 })
+                .withMessage('Total Permit must be a positive integer'),
+        ];
+    }
+
+    
+    NewStateInventoryHistoryListMiddlewareValidator(): object {
+        return [
+            check('first')
+                .notEmpty()
+                .withMessage('first parameter is required')
+                .isInt({ min: 0 })
+                .withMessage('first parameter must be a non-negative integer'),
+            check('rows')
+                .notEmpty()
+                .withMessage('rows parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('rows parameter must be greater than 0'),
+            check('sortField')
+                .optional({ checkFalsy: true })
+                .isIn(['start_number', 'end_number', 'total_permit', 'total_permits'])
+                .withMessage('sortField must be start_number, end_number, or total_permit'),
+            check('sortOrder')
+                .optional({ nullable: true })
+                .isIn([1, -1])
+                .withMessage('sortOrder must be 1 or -1'),
+            check('filters')
+                .notEmpty()
+                .withMessage('filters object is required')
+                .isObject()
+                .withMessage('filters must be an object'),
+            check('filters.*.state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater than 0'),
+            check('filters.*.permit_category')
+                .optional({ checkFalsy: true })
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+            check('filters.*.start_date')
+                .optional({ checkFalsy: true })
+                .isISO8601({ strict: true })
+                .withMessage('start_date must be a valid YYYY-MM-DD date'),
+            check('filters.*.end_date')
+                .optional({ checkFalsy: true })
+                .isISO8601({ strict: true })
+                .withMessage('end_date must be a valid YYYY-MM-DD date'),
+            check('globalfilter')
+                .optional({ nullable: true })
+                .isString()
+                .withMessage('globalfilter must be a string'),
+        ];
+    }
+
+
+
+    NewPermitInventoryListMiddlewareValidator(): object {
+        return [
+            check('first')
+                .notEmpty()
+                .withMessage('first parameter is required')
+                .isInt({ min: 0 })
+                .withMessage('first parameter must be a non-negative integer'),
+            check('rows')
+                .notEmpty()
+                .withMessage('rows parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('rows parameter must be greater than 0'),
+            check('sortField')
+                .optional({ checkFalsy: true })
+                .isIn(['start_number', 'end_number', 'total_permit', 'total_permits', 'state'])
+                .withMessage('sortField must be start_number, end_number, total_permits, or state'),
+            check('sortOrder')
+                .optional({ nullable: true })
+                .isIn([1, -1])
+                .withMessage('sortOrder must be 1 or -1'),
+            check('filters')
+                .optional({ nullable: true })
+                .isObject()
+                .withMessage('filters must be an object'),
+            check('filters.permit_category')
+                .optional({ checkFalsy: true })
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+            check('filters.start_date')
+                .optional({ checkFalsy: true })
+                .isISO8601({ strict: true })
+                .withMessage('start_date must be a valid YYYY-MM-DD date'),
+            check('filters.end_date')
+                .optional({ checkFalsy: true })
+                .isISO8601({ strict: true })
+                .withMessage('end_date must be a valid YYYY-MM-DD date'),
+            check('globalfilter')
+                .optional({ nullable: true })
+                .isString()
+                .withMessage('globalfilter must be a string'),
+        ];
+    }
+
 }

@@ -104,3 +104,49 @@ export interface IStatePriceConfigurationUpdateRequest {
   compliance_report_period?: 1 | 2 | 3; // 1 = W (Weekly), 2 = M (Monthly), 3 = Y (Yearly)
   permits_price_configuration: PermitPriceConfiguration[];
 }
+
+
+
+export interface IStateInventoryAddRequest {
+  state_id: number; // Required
+  permit_category: 1 | 2 | 3; // Required: 1=>Fuel, 2=>Trip, 3=>Combo Trip
+  prefix: string; // Required
+  start_number: number, // Required
+  total_permit: number // Required
+}
+
+export interface IStateInventoryHistory {
+
+}
+
+
+export interface InventoryHistoryFilters {
+  state_id: number; // Required
+  permit_category?: 1 | 2 | 3; // 1 => Fuel, 2 => Trip, 3 => Combo Trip
+  start_date?: string; // Format: YYYY-MM-DD
+  end_date?: string;   // Format: YYYY-MM-DD
+}
+export interface IStateInventoryHistoryRequest {
+  first: number; // Required
+  rows: number;  // Required
+  sortField?: 'start_number' | 'end_number' | 'total_permits';
+  sortOrder?: 1 | -1;
+  filters: InventoryHistoryFilters; // Required because it contains a required field (state_id)
+  globalFilter?: string; // Matches values like prefix, start_number, end_number, etc.
+}
+
+
+
+export interface PermitInventoryFilters {
+  permit_category?: 1 | 2 | 3; // 1 => Fuel, 2 => Trip, 3 => Combo Trip
+  start_date?: string; // Format: YYYY-MM-DD
+  end_date?: string;   // Format: YYYY-MM-DD
+}
+export interface IPermitInventoryRequest {
+  first: number; // Required
+  rows: number;  // Required
+  sortField?: 'start_number' | 'end_number' | 'total_permits' | 'state';
+  sortOrder?: 1 | -1;
+  filters?: PermitInventoryFilters; // Optional since all inner fields are optional
+  globalFilter?: string; // Matches values like prefix, start_number, end_number, total_permits, available_permits
+}

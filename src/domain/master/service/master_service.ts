@@ -1,10 +1,11 @@
 import { Op, where } from "sequelize";
-import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest } from "../interface/master_interface";
+import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest } from "../interface/master_interface";
 
 import { MasterColorSwatchesModel } from '../models/model.master_color_swatches';
 import { MasterStatesModel } from '../models/model.master_states';
 import { StatePriceConfigurationModel } from '../models/model.state_price_configuration';
 import { FilesModel } from '../models/model.files';
+import { StateInventoryModel } from '../models/model.state_inventory';
 
 export class MasterService {
 
@@ -12,6 +13,7 @@ export class MasterService {
   private _masterStatesModel = new MasterStatesModel();
   private _statePriceConfigurationModel = new StatePriceConfigurationModel();
   private _filesModel = new FilesModel();
+  private _stateInventory = new StateInventoryModel();
 
 
   initLog() {
@@ -274,7 +276,7 @@ export class MasterService {
     const apiname_with_trace_id: string = 'updateStatePriceConfigurationService - ' + global.Helpers.getTraceID(reqData);
     global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
 
-    const { state_id, compliance_report_period, permits_price_configuration } = reqData;
+    // const { state_id, compliance_report_period, permits_price_configuration } = reqData;
     try {
 
       const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['compliance_report_period'], where: { state_id: reqData.state_id }, raw: true });
@@ -302,6 +304,164 @@ export class MasterService {
       
       
       return global.Helpers.makeSuccessServiceStatus(`Price configuration updated successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async addStateInventoryService(reqData: IStateInventoryAddRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'addStateInventoryService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+
+      const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['compliance_report_period'], where: { state_id: reqData.state_id }, raw: true });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      };
+
+      console.log("\n\n=====Existing State=====\n\n"+JSON.stringify(existingState));
+           
+      const newStateInventory: any = await this._stateInventory.addStateInventory(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Inventpory Added response:', JSON.stringify(newStateInventory)]);
+
+      console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(newStateInventory));      
+      return global.Helpers.makeSuccessServiceStatus(`State Inventory added successfully.`, newStateInventory);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async getInventoryHistoryListService(reqData: IStateInventoryHistoryRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getInventoryHistoryListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+
+      const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['compliance_report_period'], where: { state_id: reqData.filters.state_id }, raw: true });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.filters.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      };
+
+      console.log("\n\n=====Existing State=====\n\n"+JSON.stringify(existingState));
+
+      let response: any = {
+        count: 0,
+        rows: []
+      };
+
+      
+      const { count, rows }: any = await this._stateInventory.getInventoryHistoryList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Inventory History list response:', JSON.stringify({ count, rows })]);
+
+      response.count = count;
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(rows));
+      // response.rows = rows;
+
+      const permit_categories: Record<number, string> = {
+        1: "Fuel",
+        2: "Trip",
+        3: "Combo Trip"
+      }
+      response.rows = rows.map((elm: any) => {
+        const permit_category_id = Number(elm.permit_category);
+
+        const result: any = {
+          inventory_id: Number(elm.inventory_id),
+          prefix: elm.prefix,          
+          start_number: Number(elm.start_number),
+          end_number: Number(elm.end_number),
+          permit_category: permit_category_id, // 1=> Fuel, 2=> Trip, 3=> Combo Trip
+          total_permits: Number(elm.total_permit),
+          available_permits: Number(elm.available_permits),
+          added_on: global.Helpers.getDateTimeOnlyWithFormat(elm.added_timestamp as Date, 'DD MMM, YYYY') || '',
+        };
+
+        
+        if (permit_categories[permit_category_id]) {
+          result.permit_category_name = permit_categories[permit_category_id];
+        }
+
+        return result;
+      });
+      console.log("\n\n=======Formatted Response========\n\n"+JSON.stringify(response));
+      return global.Helpers.makeSuccessServiceStatus(`Inventory History list fetched successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async getPermitInventoryListService(reqData: IPermitInventoryRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getPermitInventoryListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {      
+
+      let response: any = {
+        count: 0,
+        rows: []
+      };
+
+      
+      const { count, rows }: any = await this._stateInventory.getPermitInventoryList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Inventory History list response:', JSON.stringify({ count, rows })]);
+
+      response.count = count;
+      console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(rows));
+      // response.rows = rows;
+
+      const permit_categories: Record<number, string> = {
+        1: "Fuel",
+        2: "Trip",
+        3: "Combo Trip"
+      }
+      response.rows = rows.map((elm: any) => {
+        const permit_category_id = Number(elm.permit_category);
+
+        const result: any = {
+          inventory_id: Number(elm.inventory_id),
+          state_id: Number(elm.fk_state_id),
+          state_name: elm.master_state.state_name,
+          code: elm.master_state.code,
+          prefix: elm.prefix,          
+          start_number: Number(elm.start_number),
+          end_number: Number(elm.end_number),
+          permit_category: permit_category_id, // 1=> Fuel, 2=> Trip, 3=> Combo Trip
+          total_permits: Number(elm.total_permit),
+          available_permits: Number(elm.available_permits),
+          added_on: global.Helpers.getDateTimeOnlyWithFormat(elm.added_timestamp as Date, 'DD MMM, YYYY') || '',
+        };
+        
+        
+        if (permit_categories[permit_category_id]) {
+          result.permit_category_name = permit_categories[permit_category_id];
+        }
+
+        return result;
+      });
+      console.log("\n\n=======Formatted Response========\n\n"+JSON.stringify(response));
+      return global.Helpers.makeSuccessServiceStatus(`Inventory History list fetched successfully.`, response);
 
     } catch (err: any) {
       console.log(err);
