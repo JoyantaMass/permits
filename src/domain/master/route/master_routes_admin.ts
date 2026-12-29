@@ -116,4 +116,30 @@ router.route('/permitInventory')
   .all(methodNotAllowed);
 
 
+
+let mapFormConfigurationMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewMapFormConfigurationMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/manageFields')
+  .post(mapFormConfigurationMiddleware, masterController.mapFormConfigurationController)
+  .all(methodNotAllowed);
+
+
+
+let mapFormConfigurationUpdateMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewMapFormConfigurationUpdateMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/updateFields')
+  .post(mapFormConfigurationUpdateMiddleware, masterController.mapFormConfigurationUpdateController)
+  .all(methodNotAllowed);
+
+
 export const master_routing_admin = router;

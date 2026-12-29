@@ -271,4 +271,131 @@ export class MasterMiddlewareNew {
         ];
     }
 
+
+
+    NewMapFormConfigurationMiddlewareValidator(): object {
+        return [            
+            check('permit_category')
+                .notEmpty()
+                .withMessage('permit_category is required')
+                .isInt()
+                .withMessage('Permit category must be an integer')
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater that 0'),
+        ];
+    }
+
+
+
+    NewMapFormConfigurationUpdateMiddlewareValidator(): object {
+        return [
+            check('permit_category')
+                .notEmpty()
+                .withMessage('permit_category is required')
+                .isInt()
+                .withMessage('Permit category must be an integer')
+                .isIn([1, 2, 3])
+                .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater than 0'),
+
+            check('is_show')
+                .notEmpty()
+                .withMessage('is_show is required')
+                .isInt()
+                .withMessage('is_show must be an integer')
+                .isIn([0, 1])
+                .withMessage('is_show must be 0 (Inactive) or 1 (Active)'),
+
+            check('final_sections')
+                .notEmpty()
+                .withMessage('final_sections is required')
+                .isArray({ min: 1 })
+                .withMessage('final_sections must be a non-empty array'),
+
+            check('final_sections.*.section_id')
+                .notEmpty()
+                .withMessage('section_id is required')
+                .isInt({ min: 1 })
+                .withMessage('section_id must be greater than 0'),
+
+            check('final_sections.*.is_completed')
+                .notEmpty()
+                .withMessage('is_completed is required')
+                .isBoolean()
+                .withMessage('is_completed must be a boolean'),
+
+            check('final_sections.*.section_name')
+                .notEmpty()
+                .withMessage('section_name is required')
+                .isString()
+                .withMessage('section_name must be a string'),
+
+            check('final_sections.*.master_fields')
+                .isArray()
+                .withMessage('master_fields must be an array'),
+
+            check('final_sections.*.master_fields.*.field_id')
+                .notEmpty()
+                .withMessage('field_id is required')
+                .isInt({ min: 1 })
+                .withMessage('field_id must be greater than 0'),
+
+            check('final_sections.*.master_fields.*.field_name')
+                .notEmpty()
+                .withMessage('field_name is required')
+                .isString()
+                .withMessage('field_name must be a string'),
+
+            check('final_sections.*.master_fields.*.field_code')
+                .notEmpty()
+                .withMessage('field_code is required')
+                .isString()
+                .withMessage('field_code must be a string'),
+
+            check('final_sections.*.master_fields.*.type')
+                .notEmpty()
+                .withMessage('type is required')
+                .isString()
+                .withMessage('type must be a string'),
+
+            check('final_sections.*.master_fields.*.sort_order')
+                .notEmpty()
+                .withMessage('sort_order is required')
+                .isInt({ min: 1 })
+                .withMessage('sort_order must be greater than 0'),
+
+            check('final_sections.*.master_fields.*.is_required')
+                .notEmpty()
+                .withMessage('is_required is required')
+                .isBoolean()
+                .withMessage('is_required must be a boolean'),
+
+            check('final_sections.*.master_fields.*.field_config')
+                .optional()
+                .isArray()
+                .withMessage('field_config must be an array'),
+
+            check('final_sections.*.master_fields.*.field_config.*.field_config_name')
+                .notEmpty()
+                .withMessage('field_config_name is required')
+                .isString()
+                .withMessage('field_config_name must be a string'),
+
+            check('final_sections.*.master_fields.*.field_config.*.field_config_value')
+                .exists({ checkNull: true })
+                .withMessage('field_config_value is required and cannot be null'),
+
+        ];
+    }
+
 }

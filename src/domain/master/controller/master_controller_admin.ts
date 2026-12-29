@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { MasterService } from "../service/master_service";
-import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest } from "../interface/master_interface";
+import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest } from "../interface/master_interface";
 
 export class MasterControllerAdmin {
   private _masterService = new MasterService();
@@ -280,6 +280,68 @@ export class MasterControllerAdmin {
       } else {
         global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateInventoryHistoryListResponse.status_message], 'ERROR');
         return global.Helpers.badRequestStatusBuild(response, stateInventoryHistoryListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public mapFormConfigurationController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'permitInventoryListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IMapFormConfigurationRequest = {
+                permit_category: request.body.permit_category,
+                state_id: request.body.state_id
+            };
+      const mapFormConfigurationResponse: any = await this._masterService.getMapFormConfigurationService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(mapFormConfigurationResponse)]);
+      // console.log(JSON.stringify(mapFormConfigurationResponse));
+
+      if (mapFormConfigurationResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(mapFormConfigurationResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, mapFormConfigurationResponse.data_sets, mapFormConfigurationResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", mapFormConfigurationResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, mapFormConfigurationResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public mapFormConfigurationUpdateController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'mapFormConfigurationUpdateController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IUpdateMapFormConfigurationRequest = {
+        permit_category: request.body.permit_category,
+        state_id: request.body.state_id,
+        is_show: request.body.is_show,
+        final_sections: request.body.final_sections,
+      };
+      const mapFormConfigurationUpdateResponse: any = await this._masterService.updateMapFormConfigurationService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(mapFormConfigurationUpdateResponse)]);
+      // console.log(JSON.stringify(mapFormConfigurationUpdateResponse));
+
+      if (mapFormConfigurationUpdateResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(mapFormConfigurationUpdateResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, mapFormConfigurationUpdateResponse.data_sets, mapFormConfigurationUpdateResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", mapFormConfigurationUpdateResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, mapFormConfigurationUpdateResponse.status_message);
       }
     } catch (error: any) {
       console.log(error);

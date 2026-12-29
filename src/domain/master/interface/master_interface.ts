@@ -150,3 +150,18 @@ export interface IPermitInventoryRequest {
   filters?: PermitInventoryFilters; // Optional since all inner fields are optional
   globalFilter?: string; // Matches values like prefix, start_number, end_number, total_permits, available_permits
 }
+
+
+
+export interface IMapFormConfigurationRequest {
+  permit_category: 1 | 2 | 3; // Required: 1=>Fuel, 2=>Trip, 3=>Combo Trip
+  state_id: number; // Required
+}
+
+
+export interface IUpdateMapFormConfigurationRequest {
+  permit_category: 1 | 2 | 3; // Required: 1=>Fuel, 2=>Trip, 3=>Combo Trip
+  state_id: number; // Required
+  is_show: 0 | 1; // Required: 1=>Active, 0=>Inactive
+  final_sections: any[]; // Required: Array of section objects
+}

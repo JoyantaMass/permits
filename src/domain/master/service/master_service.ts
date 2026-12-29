@@ -1,11 +1,12 @@
 import { Op, where } from "sequelize";
-import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest } from "../interface/master_interface";
+import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest } from "../interface/master_interface";
 
 import { MasterColorSwatchesModel } from '../models/model.master_color_swatches';
 import { MasterStatesModel } from '../models/model.master_states';
 import { StatePriceConfigurationModel } from '../models/model.state_price_configuration';
 import { FilesModel } from '../models/model.files';
 import { StateInventoryModel } from '../models/model.state_inventory';
+import { MapFormConfigurationModel } from '../models/model.map_form_configuration';
 
 export class MasterService {
 
@@ -14,6 +15,7 @@ export class MasterService {
   private _statePriceConfigurationModel = new StatePriceConfigurationModel();
   private _filesModel = new FilesModel();
   private _stateInventory = new StateInventoryModel();
+  private _mapFormConfiguration = new MapFormConfigurationModel();
 
 
   initLog() {
@@ -298,7 +300,7 @@ export class MasterService {
       const update_state_price_conf: any = await this._statePriceConfigurationModel.UpdateStatePriceConfiguration(reqData);
       global.logs.writelog(apiname_with_trace_id, ['State Price Configuration update response:', JSON.stringify(update_state_price_conf)]);
 
-      console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(update_state_price_conf));
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(update_state_price_conf));
       response.updated_count = update_state_price_conf.updated_count;      
       response.price_configuration_ids = update_state_price_conf.price_configuration_ids;
       
@@ -469,4 +471,223 @@ export class MasterService {
       return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
     }
   }
+
+
+  async getMapFormConfigurationService(reqData: IMapFormConfigurationRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getMapFormConfigurationService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+      const existingState: any = await this._masterStatesModel.findByAnyOne({
+        attributes: ['compliance_report_period'],
+        where: { state_id: reqData.state_id },
+        raw: true
+      });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      }
+
+      const { count, rows }: any = await this._mapFormConfiguration.getMapFormConfiguration(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['Map Form Configuration response:', JSON.stringify({ count, rows })]);
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(rows));
+
+      // let response: any = {
+      //   count: 0,
+      //   rows: []
+      // };
+      // response.count = count;
+      // response.rows = rows;
+
+      let response: any = {
+        is_show: 0,
+        original_sections: [],
+        final_sections: []
+      };          
+      
+
+      if (rows && rows.length > 0) {
+        const elm: any = rows[0];
+        const sections: any[] = Array.isArray(elm.config_json) ? elm.config_json : [];
+
+        const formatFieldConfig = (fieldConfigObj: any) => {
+          const result: any[] = [];
+          if (!fieldConfigObj || typeof fieldConfigObj !== 'object') {
+            return result;
+          }
+          for (const [key, value] of Object.entries(fieldConfigObj)) {
+            result.push({
+              field_config_name: key,
+              field_config_value: value
+            });
+          }
+          return result;
+        };
+
+        const original_sections: any[] = sections.map((sec: any) => ({
+          section_id: Number(sec.section_id),
+          section_name: sec.section_name,
+          master_fields: (sec.master_fields || []).map((field: any) => ({
+            field_id: Number(field.field_id),
+            field_name: field.field_name,
+            field_code: field.field_code,
+            type: field.type,
+            field_config: formatFieldConfig(field.field_config)
+          }))
+        }));
+
+        const final_sections: any[] = sections.map((sec: any) => ({
+          section_id: Number(sec.section_id),
+          is_completed: Boolean(sec.is_completed),
+          section_name: sec.section_name,
+          master_fields: (sec.master_fields || []).map((field: any) => ({
+            field_id: Number(field.field_id),
+            field_name: field.field_name,
+            field_code: field.field_code,
+            type: field.type,
+            sort_order: Number(field.sort_order),
+            is_required: Boolean(field.is_required),
+            field_config: formatFieldConfig(field.field_config)
+          }))
+        }));
+
+        // response.rows = [
+        //   {
+        //     is_show: Number(elm.is_show), // 1=> Active, 0=> Inactive
+        //     original_sections,
+        //     final_sections
+        //   }
+        // ];
+        response =
+          {
+            is_show: Number(elm.is_show), // 1=> Active, 0=> Inactive
+            original_sections,
+            final_sections
+          }
+        ;
+      }
+
+      console.log("\n\n=======Formatted Response========\n\n" + JSON.stringify(response));
+      return global.Helpers.makeSuccessServiceStatus(`Manage fields fetched successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async updateMapFormConfigurationService(reqData: IUpdateMapFormConfigurationRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'updateMapFormConfigurationService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+      const existingState: any = await this._masterStatesModel.findByAnyOne({
+        attributes: ['compliance_report_period'],
+        where: { state_id: reqData.state_id },
+        raw: true
+      });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      }
+
+      let response: any = {
+        is_show: 0,
+        original_sections: [],
+        final_sections: []
+      };
+
+      const update_map_form_conf: any = await this._mapFormConfiguration.updateMapFormConfiguration(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['Map Form Configuration update response:', JSON.stringify(update_map_form_conf)]);
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(update_map_form_conf));
+
+      if (!update_map_form_conf || update_map_form_conf.updated_count === 0 || !update_map_form_conf.record) {
+        global.logs.writelog(apiname_with_trace_id, ['Form Configuration not found for update:', JSON.stringify({ state_id: reqData.state_id, permit_category: reqData.permit_category })], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Form configuration not found!");
+      }
+
+      const dbRecord: any = update_map_form_conf.record;
+
+      const formatFieldConfig = (fieldConfigObj: any) => {
+        const result: any[] = [];
+        if (!fieldConfigObj || typeof fieldConfigObj !== 'object') {
+          return result;
+        }
+        for (const [key, value] of Object.entries(fieldConfigObj)) {
+          result.push({
+            field_config_name: key,
+            field_config_value: value
+          });
+        }
+        return result;
+      };
+
+      const sections: any[] = Array.isArray(dbRecord.config_json) ? dbRecord.config_json : [];
+      const original_sections: any[] = [];
+      const final_sections: any[] = [];
+
+      for (const sec of sections) {
+        const originalFields: any[] = [];
+        const finalFields: any[] = [];
+
+        if (Array.isArray(sec.master_fields)) {
+          for (const field of sec.master_fields) {
+            originalFields.push({
+              field_id: Number(field.field_id),
+              field_name: field.field_name,
+              field_code: field.field_code,
+              type: field.type,
+              sort_order: Number(field.sort_order),
+              field_config: formatFieldConfig(field.field_config)
+            });
+
+            finalFields.push({
+              field_id: Number(field.field_id),
+              field_name: field.field_name,
+              field_code: field.field_code,
+              type: field.type,
+              sort_order: Number(field.sort_order),
+              is_required: Boolean(field.is_required),
+              field_config: formatFieldConfig(field.field_config)
+            });
+          }
+        }
+
+        original_sections.push({
+          section_id: Number(sec.section_id),
+          section_name: sec.section_name,
+          master_fields: originalFields
+        });
+
+        final_sections.push({
+          section_id: Number(sec.section_id),
+          is_completed: Boolean(sec.is_completed),
+          section_name: sec.section_name,
+          master_fields: finalFields
+        });
+      }
+
+      response.is_show = Number(dbRecord.is_show);
+      response.original_sections = original_sections;
+      response.final_sections = final_sections;
+
+      return global.Helpers.makeSuccessServiceStatus(`Manage fields updated successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+
 } 
