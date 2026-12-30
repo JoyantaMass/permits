@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { MasterService } from "../service/master_service";
-import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest } from "../interface/master_interface";
+import { IColorAddEditControllerRequest, IColorListControllerRequest, IStateListControllerRequest, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest, IStatePermitListRequest, IStatePermitPriceListRequest, ICheckPermitFieldsRequest } from "../interface/master_interface";
 
 export class MasterControllerAdmin {
   private _masterService = new MasterService();
@@ -92,6 +92,11 @@ export class MasterControllerAdmin {
     }
   }
 
+
+
+
+
+
   public stateListController = async (request: Request, response: Response) => {
     // console.log(JSON.stringify(request.body));
     this.initLog();
@@ -138,16 +143,16 @@ export class MasterControllerAdmin {
       const requestParam: IStatePriceConfigurationListRequest = {
                 state_id: request.body.state_id,
             };
-      const stateListResponse: any = await this._masterService.getStatePriceConfigurationListService(requestParam);
-      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(stateListResponse)]);
+      const statePriceConfigurationListResponse: any = await this._masterService.getStatePriceConfigurationListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(statePriceConfigurationListResponse)]);
       // console.log(JSON.stringify(stateListResponse));
 
-      if (stateListResponse.status) {
-        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(stateListResponse.data_sets)]);
-        return global.Helpers.successStatusBuild(response, stateListResponse.data_sets, stateListResponse.status_message);
+      if (statePriceConfigurationListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(statePriceConfigurationListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, statePriceConfigurationListResponse.data_sets, statePriceConfigurationListResponse.status_message);
       } else {
-        global.logs.writelog(apiname_with_trace_id, ["Error Response:", stateListResponse.status_message], 'ERROR');
-        return global.Helpers.badRequestStatusBuild(response, stateListResponse.status_message);
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", statePriceConfigurationListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, statePriceConfigurationListResponse.status_message);
       }
     } catch (error: any) {
       console.log(error);
@@ -342,6 +347,99 @@ export class MasterControllerAdmin {
       } else {
         global.logs.writelog(apiname_with_trace_id, ["Error Response:", mapFormConfigurationUpdateResponse.status_message], 'ERROR');
         return global.Helpers.badRequestStatusBuild(response, mapFormConfigurationUpdateResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public statePermitListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'statePermitListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStatePermitListRequest = {
+                first: request.body.first,
+                rows: request.body.rows,
+                globalFilter: request.body.globalfilter,
+            };
+      const statePermitListResponse: any = await this._masterService.getStatePermitListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(statePermitListResponse)]);
+      // console.log(JSON.stringify(statePermitListResponse));
+
+      if (statePermitListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(statePermitListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, statePermitListResponse.data_sets, statePermitListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", statePermitListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, statePermitListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+  public statePermitPriceListController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'statePermitPriceListController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: IStatePermitPriceListRequest = {
+                state_id: request.body.state_id,
+            };
+      const statePermitPriceListResponse: any = await this._masterService.getStatePermitPriceListService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(statePermitPriceListResponse)]);
+      // console.log(JSON.stringify(stateListResponse));
+
+      if (statePermitPriceListResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(statePermitPriceListResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, statePermitPriceListResponse.data_sets, statePermitPriceListResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", statePermitPriceListResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, statePermitPriceListResponse.status_message);
+      }
+    } catch (error: any) {
+      console.log(error);
+      global.logs.writelog(apiname_with_trace_id, ["Error Details:", JSON.stringify(error)], 'ERROR');
+      global.Helpers.badRequestStatusBuild(response, 'Something went wrong. Please try again');
+    }
+  }
+
+
+
+  public checkPermitFieldsController = async (request: Request, response: Response) => {
+    // console.log(JSON.stringify(request.body));
+    this.initLog();
+    const apiname_with_trace_id: string = 'checkPermitFieldsController - ' + global.Helpers.getTraceID(request);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', request.body]);
+    
+    try{
+      const requestParam: ICheckPermitFieldsRequest = {
+                cart_id: request.body.cart_id,
+                permit_category: request.body.permit_category,
+                state_id: request.body.state_id,
+                user_id: request.body.user_id,
+            };
+      const checkPermitFieldsResponse: any = await this._masterService.getCheckPermitFieldsService(requestParam);
+      global.logs.writelog(apiname_with_trace_id, ["Service Response:", JSON.stringify(checkPermitFieldsResponse)]);
+      // console.log(JSON.stringify(stateListResponse));
+
+      if (checkPermitFieldsResponse.status) {
+        global.logs.writelog(apiname_with_trace_id, ["Success Response:", JSON.stringify(checkPermitFieldsResponse.data_sets)]);
+        return global.Helpers.successStatusBuild(response, checkPermitFieldsResponse.data_sets, checkPermitFieldsResponse.status_message);
+      } else {
+        global.logs.writelog(apiname_with_trace_id, ["Error Response:", checkPermitFieldsResponse.status_message], 'ERROR');
+        return global.Helpers.badRequestStatusBuild(response, checkPermitFieldsResponse.status_message);
       }
     } catch (error: any) {
       console.log(error);

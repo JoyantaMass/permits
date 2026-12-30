@@ -398,4 +398,69 @@ export class MasterMiddlewareNew {
         ];
     }
 
+
+
+    NewStatePermitListValidator(): object {
+        return [
+            check('first')
+                .notEmpty()
+                .withMessage('First parameter is required')
+                .isInt({ min: 0 })
+                .withMessage('First parameter must be a non-negative integer'),
+            check('rows')
+                .notEmpty()
+                .withMessage('Rows parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('Rows parameter must be a positive integer'),
+            check('globalfilter')
+                .optional({ checkFalsy: true })
+                .isString()
+                .withMessage('Global filter must be a string'),
+        ];
+    }
+
+
+
+    NewStatePermitPriceListValidator(): object {
+        return [
+            check('state_id')
+                .notEmpty()
+                .withMessage('State id parameter is required')
+                .isInt({ min: 1 })
+                .withMessage('State id parameter must be greater that 0')
+        ];
+    }
+
+
+
+    NewCheckPermitFieldsMiddlewareValidator(): object {
+        return [
+            check('cart_id')
+            .notEmpty()
+            .withMessage('Cart id parameter is required')
+            .isInt({ min: 0 })
+            .withMessage('Cart id parameter must be 0 or greater'),
+
+        check('permit_category')
+            .notEmpty()
+            .withMessage('permit_category is required')
+            .isInt()
+            .withMessage('Permit category must be an integer')
+            .isIn([1, 2, 3])
+            .withMessage('permit_category must be 1 (Fuel), 2 (Trip), or 3 (Combo Trip)'),
+
+        check('state_id')
+            .notEmpty()
+            .withMessage('State id parameter is required')
+            .isInt({ min: 1 })
+            .withMessage('State id parameter must be greater than 0'),
+
+        check('user_id')
+            .notEmpty()
+            .withMessage('User id parameter is required')
+            .isInt({ min: 1 })
+            .withMessage('User id parameter must be greater than 0'),
+        ]
+    }
+
 }

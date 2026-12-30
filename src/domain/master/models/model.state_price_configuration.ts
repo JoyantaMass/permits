@@ -2,7 +2,7 @@ import { DataTypes, Op } from 'sequelize';
 import { Model } from '../../../model';
 import { MasterStatesModel } from './model.master_states';
 import { FilesModel } from './model.files';
-import { IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest } from "../interface/master_interface";
+import { IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStatePermitPriceListRequest } from "../interface/master_interface";
 
 export class StatePriceConfigurationModel extends Model {
     constructor(){
@@ -78,15 +78,28 @@ export class StatePriceConfigurationModel extends Model {
 
     public assocWithMasterStatesModel(){
         let masterStatesModel = new MasterStatesModel();
-        this.Model.belongsTo(masterStatesModel.Model, {foreignKey: 'fk_state_id', targetKey: 'state_id'});
+        const assocKey = masterStatesModel.Model.name;
+        if (!this.Model.associations?.[assocKey]) {
+            this.Model.belongsTo(masterStatesModel.Model, {
+                foreignKey: 'fk_state_id',
+                targetKey: 'state_id'
+            });
+        }
         return masterStatesModel;
     }
 
-    public assocWithFilesModel(){
-        let filesModel = new FilesModel();
-        this.Model.hasOne(filesModel.Model, {sourceKey:'price_configuration_id', foreignKey: 'price_configuration_id'});
+    public assocWithFilesModel() {
+        const filesModel = new FilesModel();
+        const assocKey = filesModel.Model.name;
+        if (!this.Model.associations?.[assocKey]) {
+            this.Model.hasOne(filesModel.Model, {
+                sourceKey: 'price_configuration_id',
+                foreignKey: 'price_configuration_id'
+            });
+        }
         return filesModel;
     }
+
 
     public async getStatePriceConfigurationList(reqData: IStatePriceConfigurationListRequest) {
         const { state_id } = reqData;
@@ -250,5 +263,37 @@ export class StatePriceConfigurationModel extends Model {
     }
 
 
+    public async getStatePermitPriceList(reqData: IStatePermitPriceListRequest) {
+        const { state_id } = reqData;
+        const trimmed = String(state_id).trim();
+        const whereClause: any = {
+            fk_state_id: Number(trimmed)
+        };
+        let sortBy = 'price_configuration_id';
+        let sortDir = 'ASC';        
+
+        return new Promise(async (resolve, reject) => {
+            // const masterStatesModel = this.assocWithMasterStatesModel();
+            await this.Model.findAndCountAll({
+                attributes: ['permit_category', 'permit_type', 'permit_fees', 'processing_fees', 'fax_delivery_fees', 'overladen_fees'],
+                where: whereClause,
+                // include: [
+                //     {
+                //         model: masterStatesModel.Model,
+                //         attributes: [],
+                //         where: { 
+                //             status: 1
+                //         },
+                //         required: true
+                //     }
+                // ],
+                order: [[sortBy, sortDir]]
+            }).then((response: { [key: string]: object }) => {
+                resolve(response)
+            }).catch((error: any) => {
+                reject(error)
+            })
+        });       
+    }
 
 }

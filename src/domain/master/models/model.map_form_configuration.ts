@@ -1,5 +1,6 @@
 import { DataTypes, Op, Sequelize } from 'sequelize';
 import { Model } from '../../../model';
+import { MasterStatesModel } from './model.master_states';
 
 import { IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest } from "../interface/master_interface";
 
@@ -54,7 +55,19 @@ export class MapFormConfigurationModel extends Model {
     }
 
 
+    public assocWithMasterStatesModel() {
+        const masterStatesModel = new MasterStatesModel();
+        const assocKey = masterStatesModel.Model.name;
 
+        if (!this.Model.associations?.[assocKey]) {
+            this.Model.belongsTo(masterStatesModel.Model, {
+                foreignKey: 'fk_state_id',
+                targetKey: 'state_id'
+            });
+        }
+
+        return masterStatesModel;
+    }
 
     public async getMapFormConfiguration(reqData: IMapFormConfigurationRequest) {
         const { permit_category, state_id } = reqData;
@@ -256,6 +269,7 @@ export class MapFormConfigurationModel extends Model {
     //         }
     //     });
     // }
+
 
 
 

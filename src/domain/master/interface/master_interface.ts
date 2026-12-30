@@ -115,9 +115,6 @@ export interface IStateInventoryAddRequest {
   total_permit: number // Required
 }
 
-export interface IStateInventoryHistory {
-
-}
 
 
 export interface InventoryHistoryFilters {
@@ -164,4 +161,24 @@ export interface IUpdateMapFormConfigurationRequest {
   state_id: number; // Required
   is_show: 0 | 1; // Required: 1=>Active, 0=>Inactive
   final_sections: any[]; // Required: Array of section objects
+}
+
+
+export interface IStatePermitListRequest {
+  first: number; // Required
+  rows: number; // Required
+  globalFilter?: string; // state_name
+}
+
+
+export interface IStatePermitPriceListRequest {
+  state_id: number;
+}
+
+
+export interface ICheckPermitFieldsRequest {
+    cart_id: number; // Required 0=Add new record, state_permit_cart_id=Update existing record
+    permit_category: number; // Required
+    state_id: number; // Required
+    user_id: number; // Required
 }

@@ -1,6 +1,7 @@
 import { DataTypes, Op } from 'sequelize';
 import { Model } from '../../../model';
-import { IStateListControllerRequest } from "../interface/master_interface";
+
+import { IStateListControllerRequest, IStatePermitListRequest } from "../interface/master_interface";
 
 export class MasterStatesModel extends Model {
     constructor(){
@@ -136,6 +137,42 @@ export class MasterStatesModel extends Model {
         return new Promise(async (resolve, reject) => {
             await this.Model.findAndCountAll({
                 attributes: ['state_id', 'state_name', 'code', 'fuel_permit_stock', 'trip_permit_stock', 'combo_permit_stock', 'status', 'configuration_status', 'added_timestamp', 'updated_timestamp'],
+                where: whereClause,
+                limit: rows,
+                offset: first,
+                order: [[sortBy, sortDir]]
+            }).then((response: { [key: string]: object }) => {
+                resolve(response)
+            }).catch((error: any) => {
+                reject(error)
+            })
+        })
+       
+    }
+
+    public async getStatePermitList(reqData: IStatePermitListRequest) {
+        const { first, rows, globalFilter } = reqData;
+        const whereClause: any = {
+            status: 1
+        };
+        const sortBy = 'state_name'; //state_id
+        const sortOrder = 1;
+        
+        if(globalFilter && globalFilter.trim())
+        {
+            const trimmed = String(globalFilter).trim();
+            // whereClause.state_name = trimmed;
+            whereClause.state_name = {
+                [Op.iLike]: `%${trimmed}%`
+            };
+        }
+        
+        const sortDir = global.Helpers.SortOrder(sortOrder || -1, 'DESC');        
+        
+
+        return new Promise(async (resolve, reject) => {
+            await this.Model.findAndCountAll({
+                attributes: ['state_id', 'state_name', 'code', 'status'],
                 where: whereClause,
                 limit: rows,
                 offset: first,

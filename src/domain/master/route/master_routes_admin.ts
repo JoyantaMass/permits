@@ -142,4 +142,43 @@ router.route('/updateFields')
   .all(methodNotAllowed);
 
 
+
+let statePermitListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStatePermitListValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/statePermits')
+  .post(statePermitListMiddleware, masterController.statePermitListController)
+  .all(methodNotAllowed);
+
+
+
+let statePermitPriceListMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewStatePermitPriceListValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/statePermitPrice')
+  .post(statePermitPriceListMiddleware, masterController.statePermitPriceListController)
+  .all(methodNotAllowed);
+
+
+
+let checkPermitFieldsMiddleware: any[] = [
+  commonmiddleware.validateFormData,
+  commonmiddleware.validateToken,
+  // commonmiddleware.checkAllPermission,
+  masterMiddlewareNew.NewCheckPermitFieldsMiddlewareValidator(),
+  commonmiddleware.checkforerrors
+];
+router.route('/checkPermitFields')
+  .post(checkPermitFieldsMiddleware, masterController.checkPermitFieldsController)
+  .all(methodNotAllowed);
+
+
 export const master_routing_admin = router;

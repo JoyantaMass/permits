@@ -1,5 +1,5 @@
 import { Op, where } from "sequelize";
-import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest } from "../interface/master_interface";
+import {  IColorAddEditControllerRequest, IColorAddEditDBRequest, IColorAddEditResponse, IColorListControllerRequest, IGetColorListResponse, IStateListControllerRequest, IGetStateListResponse, IStatePriceConfigurationListRequest, IStatePriceConfigurationUpdateRequest, IStateInventoryAddRequest, IStateInventoryHistoryRequest, IPermitInventoryRequest, IMapFormConfigurationRequest, IUpdateMapFormConfigurationRequest, IStatePermitListRequest, ICheckPermitFieldsRequest } from "../interface/master_interface";
 
 import { MasterColorSwatchesModel } from '../models/model.master_color_swatches';
 import { MasterStatesModel } from '../models/model.master_states';
@@ -7,6 +7,8 @@ import { StatePriceConfigurationModel } from '../models/model.state_price_config
 import { FilesModel } from '../models/model.files';
 import { StateInventoryModel } from '../models/model.state_inventory';
 import { MapFormConfigurationModel } from '../models/model.map_form_configuration';
+import { StatePermitCartModel } from '../models/model.state_permit_cart';
+import { AuthUserModel } from '../../auth/model/model.auth_user_model';
 
 export class MasterService {
 
@@ -16,6 +18,8 @@ export class MasterService {
   private _filesModel = new FilesModel();
   private _stateInventory = new StateInventoryModel();
   private _mapFormConfiguration = new MapFormConfigurationModel();
+  private _statePermitCart = new StatePermitCartModel();
+  private _authUserModel = new AuthUserModel();
 
 
   initLog() {
@@ -149,9 +153,12 @@ export class MasterService {
     }
   }
 
+
+
+
   async getStateListService(reqData: IStateListControllerRequest) {
     this.initLog();
-    const apiname_with_trace_id: string = 'getColourListService - ' + global.Helpers.getTraceID(reqData);
+    const apiname_with_trace_id: string = 'getStateListService - ' + global.Helpers.getTraceID(reqData);
     global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
 
     try {
@@ -170,7 +177,7 @@ export class MasterService {
         return {
           state_id: Number(elm.state_id),
           state_name: elm.state_name,
-          code: elm.hex_code,
+          code: elm.code,
           fuel_permit_stock: elm.fuel_permit_stock,
           trip_permit_stock: elm.trip_permit_stock,
           combo_permit_stock: elm.combo_permit_stock,
@@ -263,7 +270,7 @@ export class MasterService {
         return result;
       });
       console.log("\n\n=======Formatted Response========\n\n"+JSON.stringify(response));
-      return global.Helpers.makeSuccessServiceStatus(`State list fetched successfully.`, response);
+      return global.Helpers.makeSuccessServiceStatus(`State Price Configuration list fetched successfully.`, response);
 
     } catch (err: any) {
       console.log(err);
@@ -688,6 +695,243 @@ export class MasterService {
     }
   }
 
+  
+  async getStatePermitListService(reqData: IStatePermitListRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getStatePermitListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
 
+    try {
+      let response: any = {
+        count: 0,
+        rows: []
+      };
+
+      // GET STATE PERMIT LIST WITH PAGINATION, FILTERING
+      const { count, rows }: any = await this._masterStatesModel.getStatePermitList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State Permit list response:', JSON.stringify({ count, rows })]);
+
+      response.count = count;
+
+      response.rows = rows.map((elm: any) => {
+        return {
+          state_id: Number(elm.state_id),
+          state_name: elm.state_name,
+          code: elm.code,
+          is_published: elm.status,
+        }
+      });
+
+      return global.Helpers.makeSuccessServiceStatus(`State Permit list fetched successfully.`, response);
+
+    } catch (err: any) {
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async getStatePermitPriceListService(reqData: IStatePriceConfigurationListRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getStatePermitPriceListService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+      const trimmed_state_id = String(reqData.state_id).trim();
+      const request_state_id = Number(trimmed_state_id);
+      const existingState: any = await this._masterStatesModel.findByAnyOne({attributes: ['state_name'], where: { state_id: request_state_id }, raw: true });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+
+      if (!existingState) { // CHECK STATE ID IS VALID OR NOT
+        global.logs.writelog(apiname_with_trace_id, ['State not found:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      };
+
+      console.log("\n\n=====Existing State=====\n\n"+JSON.stringify(existingState));
+
+      let response: any = {
+        state_id: request_state_id,
+        state_name: existingState.state_name,
+        permits: []
+      };
+
+      
+      const { count, rows }: any = await this._statePriceConfigurationModel.getStatePermitPriceList(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['State permit Price list response:', JSON.stringify({ count, rows })]);
+
+      // response.count = count;
+      // console.log("\n\n=======Actual Response========\n\n"+JSON.stringify(rows));
+      // response.permits = rows;
+
+      
+      response.permits = rows.map((elm: any) => {
+        const permit_category_id = Number(elm.permit_category);
+
+        const result: any = {
+          permit_category: permit_category_id, // 1=> Fuel, 2=> Trip, 3=> Combo Trip          
+          permit_type: Number(elm.permit_type), // 1=> Instant, 2=> Click
+          permit_fee: Number(elm.permit_fees).toFixed(2),
+          processing_fee: Number(elm.processing_fees).toFixed(2),
+          fax_delivery_fee: Number(elm.fax_delivery_fees).toFixed(2),
+          overladen_fee: Number(elm.overladen_fees).toFixed(2)
+        };
+
+        return result;
+      });
+      console.log("\n\n=======Formatted Response========\n\n"+JSON.stringify(response));
+      return global.Helpers.makeSuccessServiceStatus(`Permit configuration fetched successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
+
+
+  async getCheckPermitFieldsService(reqData: ICheckPermitFieldsRequest) {
+    this.initLog();
+    const apiname_with_trace_id: string = 'getCheckPermitFieldsService - ' + global.Helpers.getTraceID(reqData);
+    global.logs.writelog(apiname_with_trace_id, ['Request : ', JSON.stringify(reqData)]);
+
+    try {
+      // Validate State ID
+      const trimmed_state_id = String(reqData.state_id).trim();
+      const request_state_id = Number(trimmed_state_id);
+      const existingState: any = await this._masterStatesModel.findByAnyOne({
+        attributes: ['state_name'],
+        where: { state_id: request_state_id, status: 1 },
+        raw: true
+      });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing state result:', JSON.stringify(existingState)]);
+      if (!existingState) {
+        global.logs.writelog(apiname_with_trace_id, ['State not found or inactive:', reqData.state_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid State!");
+      }
+
+      // Validate Cart ID when cart_id > 0
+      const trimmed_cart_id = String(reqData.cart_id ?? 0).trim();
+      const request_cart_id = Number(trimmed_cart_id);
+      if (request_cart_id > 0) {
+        const existingStatePermitCart: any = await this._statePermitCart.findByAnyOne({
+          attributes: ['fk_state_id'],
+          where: { state_permit_cart_id: request_cart_id },
+          raw: true
+        });
+        global.logs.writelog(apiname_with_trace_id, ['Find existing cart result:', JSON.stringify(existingStatePermitCart)]);
+        if (!existingStatePermitCart) {
+          global.logs.writelog(apiname_with_trace_id, ['Cart not found:', reqData.cart_id], 'ERROR');
+          return global.Helpers.makeBadServiceStatus("Invalid Cart!");
+        }
+      }
+
+      // Validate User ID
+      const trimmed_user_id = String(reqData.user_id).trim();
+      const request_user_id = Number(trimmed_user_id);
+      const existingAuthUsers: any = await this._authUserModel.findByAnyOne({
+        attributes: ['user_status'],
+        where: { auth_user_id: request_user_id },
+        raw: true
+      });
+      global.logs.writelog(apiname_with_trace_id, ['Find existing user result:', JSON.stringify(existingAuthUsers)]);
+      if (!existingAuthUsers) {
+        global.logs.writelog(apiname_with_trace_id, ['User not found:', reqData.user_id], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Invalid User!");
+      }
+
+      // Fetch Price, Form Config, and Cart Data (creates cart if cart_id is 0)
+      const CheckPermitFieldsDetails: any = await this._statePermitCart.getCheckPermitFields(reqData);
+      global.logs.writelog(apiname_with_trace_id, ['Instant Permit Details response:', JSON.stringify(CheckPermitFieldsDetails)]);
+
+      if (!CheckPermitFieldsDetails || !CheckPermitFieldsDetails.priceData) {
+        global.logs.writelog(apiname_with_trace_id, ['Permit price configuration not found:', JSON.stringify(reqData)], 'ERROR');
+        return global.Helpers.makeBadServiceStatus("Permit price configuration not found for the selected state and category!");
+      }
+
+      const { priceData, formData, cartData } = CheckPermitFieldsDetails;
+
+      // Format config_json sections
+      const rawConfigJson =
+        typeof formData?.config_json === 'string'
+          ? JSON.parse(formData.config_json)
+          : formData?.config_json;
+
+      const rawSections: any[] = Array.isArray(rawConfigJson) ? rawConfigJson : [];
+
+      const formatFieldConfig = (fieldConfigObj: any) => {
+        const result: any[] = [];
+        if (!fieldConfigObj || typeof fieldConfigObj !== 'object') {
+          return result;
+        }
+        for (const [key, value] of Object.entries(fieldConfigObj)) {
+          result.push({
+            field_config_name: key,
+            field_config_value: value
+          });
+        }
+        return result;
+      };
+
+      const sections: any[] = rawSections.map((sec: any) => ({
+        section_id: Number(sec.section_id),
+        is_completed: Boolean(sec.is_completed),
+        section_name: sec.section_name,
+        master_fields: (sec.master_fields || []).map((field: any) => ({
+          field_id: Number(field.field_id),
+          field_name: field.field_name,
+          field_code: field.field_code,
+          type: field.type,
+          value: '', // Not found in the config_json field
+          sort_order: Number(field.sort_order),
+          is_required: Boolean(field.is_required),
+          field_config: formatFieldConfig(field.field_config)
+        }))
+      }));
+
+      const formatEffectiveTime = (rawTime: any): string => {
+        const timeStr = String(rawTime ?? '').trim();
+        if (!timeStr) return '';
+
+        const match = timeStr.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+        if (!match) return timeStr;
+
+        const hour24 = Number(match[1]);
+        const minute = match[2];
+
+        if (hour24 < 0 || hour24 > 23) return timeStr;
+
+        const period = hour24 >= 12 ? 'PM' : 'AM';
+        const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+
+        return `${String(hour12).padStart(2, '0')}:${minute} ${period}`;
+      };
+
+      // Format Final Response
+      const response: any = {
+        // cart_id: Number(cartData?.state_permit_cart_id ?? request_cart_id),
+        permit_category: Number(priceData.permit_category), // 1=Fuel, 2=Trip, 3=Combo
+        permit_type: Number(priceData.permit_type ?? 1), // 1=Instant, 2=Click
+        permit_fee: Number(priceData.permit_fees ?? 0).toFixed(2), 
+        processing_fee: Number(priceData.processing_fees ?? 0).toFixed(2),
+        fax_delivery_fee: Number(priceData.fax_delivery_fees ?? 0).toFixed(2),
+        overladen_fee: Number(priceData.overladen_fees ?? 0).toFixed(2),
+        effective_date: cartData?.effective_date ?? '',
+        effective_time: cartData?.effective_time ? formatEffectiveTime(cartData.effective_time) : '',
+        timezone: cartData?.timezone ?? '',
+        delivery_option: Number(cartData?.delivery_type ?? 0), // 1 => Download, 2 => Email
+        delivery_email: cartData?.delivery_email ?? '',
+        delivery_phone: cartData?.phone ?? '',
+        sections: sections
+      };
+
+      global.logs.writelog(apiname_with_trace_id, ['Formatted Response:', JSON.stringify(response)]);
+      return global.Helpers.makeSuccessServiceStatus(`CheckPermitFields fetched successfully.`, response);
+
+    } catch (err: any) {
+      console.log(err);
+      global.logs.writelog(apiname_with_trace_id, ["ERROR:", err.message, err.stack], 'ERROR');
+      return global.Helpers.makeBadServiceStatus("Something went wrong, please try again later.");
+    }
+  }
 
 } 
