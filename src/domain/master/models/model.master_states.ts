@@ -1,5 +1,8 @@
 import { DataTypes, Op } from 'sequelize';
 import { Model } from '../../../model';
+import { StatePriceConfigurationModel } from './model.state_price_configuration';
+import { StatePermitCartModel } from './model.state_permit_cart';
+
 
 import { IStateListControllerRequest, IStatePermitListRequest } from "../interface/master_interface";
 
@@ -67,6 +70,34 @@ export class MasterStatesModel extends Model {
                 tableName: 'master_states'
             },
         );
+    }
+
+    public assocWithStatePriceConfigModel() {
+        const priceConfigModel = new StatePriceConfigurationModel();
+        const assocKey = priceConfigModel.Model.name;
+
+        if (!this.Model.associations?.[assocKey]) {
+            this.Model.hasMany(priceConfigModel.Model, {
+                sourceKey: 'state_id',
+                foreignKey: 'fk_state_id'
+            });
+        }
+
+        return priceConfigModel;
+    }
+
+    public assocWithStatePermitCartModel() {
+        const statePermitCartModel = new StatePermitCartModel();
+        const assocKey = statePermitCartModel.Model.name;
+
+        if (!this.Model.associations?.[assocKey]) {
+            this.Model.hasMany(statePermitCartModel.Model, {
+                sourceKey: 'state_id',
+                foreignKey: 'fk_state_id'
+            });
+        }
+
+        return statePermitCartModel;
     }
 
     public async getStateList(reqData: IStateListControllerRequest) {
